@@ -1,0 +1,1396 @@
+import { useState, useEffect, useRef } from "react";
+
+
+
+/* ═══════════════════════════════════════════════════════════════
+   WORKMATCH SA — Full Website
+   Landing Page + Full App Functionality
+   Blue & White · Strict province+category matching
+   Free 7 jobs → R50/mo subscription OR watch ad (25 min)
+   CV upload + camera · AdSense rewarded · PayFast payment
+   Silent email to workmatchsa@gmail.com
+   ═══════════════════════════════════════════════════════════════ */
+
+
+
+const C = {
+  p900:"#071D4A",p800:"#0C2760",p700:"#1040A8",p600:"#1557C8",
+  p500:"#1A6EE0",p400:"#2196F3",p300:"#64B5F6",p200:"#BBDEFB",
+  p100:"#DDEEFB",p50:"#EFF7FF",
+  white:"#FFFFFF",bg:"#F3F8FF",
+  text:"#080F1C",textMd:"#1A3355",muted:"#456080",faint:"#8AAEC8",
+  border:"#CCE3F5",borderMd:"#A2C8E8",
+  ok:"#0F5C2A",okBg:"#E3F5EA",
+  warn:"#A83C00",warnBg:"#FFF0E5",
+  red:"#A81010",redBg:"#FFECEC",
+};
+
+
+
+const F = {
+  head:"'Playfair Display', Georgia, serif",
+  sub:"'Outfit', sans-serif",
+  body:"'DM Sans', sans-serif",
+};
+
+
+
+// ── JOB DATA ─────────────────────────────────────────────────────
+const SRC_STYLE = {
+  LinkedIn:      {c:"#0A66C2",bg:"#E5F0FA"},
+  PNet:          {c:"#C62828",bg:"#FFEBEB"},
+  Indeed:        {c:"#003B9B",bg:"#E3EDFF"},
+  Careers24:     {c:"#B04500",bg:"#FFF0E5"},
+  CareerJunction:{c:"#1B5720",bg:"#E5F4E7"},
+};
+
+
+
+const JOBS = [
+  {id:1,  title:"Senior Software Engineer",     co:"Takealot",          prov:"Western Cape",  city:"Cape Town",    type:"Hybrid",   sal:"R65k–R85k/mo",  src:"LinkedIn",       cat:"Software Engineering", posted:"2h ago",  logo:"TK", desc:"Build scalable microservices for SA's largest e-commerce platform. Lead a team of 4. Node.js, React, AWS.", tags:["Node.js","React","AWS"]},
+  {id:2,  title:"Junior Software Developer",    co:"iSystems",          prov:"KwaZulu-Natal", city:"Durban",       type:"Full-time",sal:"R18k–R28k/mo",  src:"PNet",           cat:"Software Engineering", posted:"4h ago",  logo:"iS", desc:"Growing fintech building internal tools and web apps. Bootcamp grads welcome.",                              tags:["JavaScript","React","Git"]},
+  {id:3,  title:"Full Stack Developer",         co:"Rain",              prov:"Gauteng",       city:"Johannesburg", type:"Remote",   sal:"R50k–R70k/mo",  src:"Indeed",         cat:"Software Engineering", posted:"1d ago",  logo:"RN", desc:"Full-stack role on Rain's customer portal. Vue.js frontend, Python backend.",                               tags:["Vue.js","Python","Django"]},
+  {id:4,  title:"React Native Developer",       co:"Ozow",              prov:"Western Cape",  city:"Cape Town",    type:"Hybrid",   sal:"R55k–R75k/mo",  src:"CareerJunction", cat:"Software Engineering", posted:"6h ago",  logo:"OZ", desc:"Build and maintain the Ozow payment app on iOS and Android.",                                             tags:["React Native","iOS","Android"]},
+  {id:5,  title:"Backend Engineer – Python",    co:"Yoco",              prov:"Western Cape",  city:"Cape Town",    type:"Remote",   sal:"R60k–R80k/mo",  src:"LinkedIn",       cat:"Software Engineering", posted:"3h ago",  logo:"YC", desc:"Design APIs powering payments for 200 000+ small businesses.",                                             tags:["Python","FastAPI","K8s"]},
+  {id:6,  title:"DevOps Engineer",              co:"Derivco",           prov:"KwaZulu-Natal", city:"Durban",       type:"Full-time",sal:"R60k–R85k/mo",  src:"Careers24",      cat:"Software Engineering", posted:"2d ago",  logo:"DV", desc:"CI/CD pipelines and cloud infrastructure for global gaming platforms.",                                   tags:["AWS","Terraform","CI/CD"]},
+  {id:7,  title:"QA Engineer",                  co:"BBD",               prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R35k–R50k/mo",  src:"PNet",           cat:"Software Engineering", posted:"1d ago",  logo:"BB", desc:"Manual and automated testing for banking software. Selenium, Cypress.",                                   tags:["Selenium","Cypress","JIRA"]},
+  {id:8,  title:"Graduate Developer",           co:"Synthesis",         prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R15k–R22k/mo",  src:"LinkedIn",       cat:"Software Engineering", posted:"5h ago",  logo:"SY", desc:"Graduate programme for BSc CS graduates. Rotation across frontend, backend, data.",                         tags:["Java","SQL","Spring"]},
+  {id:9,  title:"Cybersecurity Engineer",       co:"MTN Group",         prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R70k–R95k/mo",  src:"LinkedIn",       cat:"Software Engineering", posted:"12h ago", logo:"MT", desc:"Protect MTN's digital infrastructure across 19 African markets.",                                          tags:["CISSP","SIEM","Pen Testing"]},
+  {id:10, title:"Cloud Architect",              co:"AWS SA",            prov:"Western Cape",  city:"Cape Town",    type:"Remote",   sal:"R90k–R130k/mo", src:"LinkedIn",       cat:"Software Engineering", posted:"4h ago",  logo:"AW", desc:"Help SA enterprises migrate and optimise workloads on AWS.",                                               tags:["AWS","Cloud","Architecture"]},
+  {id:11, title:"Senior Java Developer",        co:"FNB Digital",       prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R70k–R95k/mo",  src:"PNet",           cat:"Software Engineering", posted:"1d ago",  logo:"FN", desc:"Core banking system development for FNB retail and commercial divisions.",                                 tags:["Java","Spring Boot","Oracle"]},
+  {id:12, title:"Embedded Systems Engineer",    co:"Altron",            prov:"Gauteng",       city:"Midrand",      type:"Full-time",sal:"R50k–R70k/mo",  src:"Indeed",         cat:"Software Engineering", posted:"3d ago",  logo:"AL", desc:"Embedded firmware for IoT devices in energy and utilities.",                                               tags:["C","C++","RTOS"]},
+  {id:13, title:"Data Analyst",                 co:"Standard Bank",     prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R35k–R50k/mo",  src:"PNet",           cat:"Data & Analytics",     posted:"5h ago",  logo:"SB", desc:"Analyse financial datasets for retail banking insights.",                                                 tags:["SQL","Power BI","Python"]},
+  {id:14, title:"Data Scientist",               co:"Discovery",         prov:"Gauteng",       city:"Johannesburg", type:"Hybrid",   sal:"R65k–R90k/mo",  src:"LinkedIn",       cat:"Data & Analytics",     posted:"1d ago",  logo:"DC", desc:"Predictive models for health insurance risk scoring. PhD/MSc preferred.",                                  tags:["Python","R","TensorFlow"]},
+  {id:15, title:"BI Developer",                 co:"Capitec Bank",      prov:"Western Cape",  city:"Stellenbosch", type:"Full-time",sal:"R45k–R60k/mo",  src:"Careers24",      cat:"Data & Analytics",     posted:"2d ago",  logo:"CB", desc:"Power BI dashboards for executive decision-making at Capitec.",                                           tags:["Power BI","SQL","DAX"]},
+  {id:16, title:"Data Engineer",                co:"Absa Group",        prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R55k–R75k/mo",  src:"Indeed",         cat:"Data & Analytics",     posted:"8h ago",  logo:"AB", desc:"Data pipelines serving 10M+ customers across Africa.",                                                   tags:["Spark","Kafka","Databricks"]},
+  {id:17, title:"UX Designer",                  co:"Yoco",              prov:"Western Cape",  city:"Cape Town",    type:"Remote",   sal:"R30k–R45k/mo",  src:"Indeed",         cat:"Design & UX",          posted:"1d ago",  logo:"YC", desc:"Design payment experiences for 200 000+ small businesses.",                                              tags:["Figma","User Research","Prototyping"]},
+  {id:18, title:"Senior Product Designer",      co:"Mama Money",        prov:"Western Cape",  city:"Cape Town",    type:"Hybrid",   sal:"R55k–R75k/mo",  src:"LinkedIn",       cat:"Design & UX",          posted:"3h ago",  logo:"MM", desc:"Lead design for Africa's fastest-growing remittance platform.",                                           tags:["Figma","Design Systems"]},
+  {id:19, title:"Graphic Designer",             co:"Net#work BBDO",     prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R20k–R32k/mo",  src:"Careers24",      cat:"Design & UX",          posted:"2d ago",  logo:"NB", desc:"Campaign visuals for top SA and global brands.",                                                         tags:["Photoshop","Illustrator"]},
+  {id:20, title:"Financial Accountant",         co:"Investec",          prov:"Gauteng",       city:"Sandton",      type:"Full-time",sal:"R50k–R70k/mo",  src:"LinkedIn",       cat:"Finance & Accounting", posted:"3h ago",  logo:"IV", desc:"Financial reporting and compliance for the private banking division. CA(SA).",                            tags:["IFRS","SAP","Reporting"]},
+  {id:21, title:"Management Accountant",        co:"Sasol",             prov:"Mpumalanga",    city:"Secunda",      type:"Full-time",sal:"R55k–R70k/mo",  src:"PNet",           cat:"Finance & Accounting", posted:"2d ago",  logo:"SS", desc:"Financial analysis and reporting for Sasol's energy operations.",                                        tags:["CIMA","SAP","Budgeting"]},
+  {id:22, title:"Junior Bookkeeper",            co:"Smollan Group",     prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R15k–R22k/mo",  src:"Indeed",         cat:"Finance & Accounting", posted:"1d ago",  logo:"SM", desc:"Invoices, reconciliations and month-end accounts for a large FMCG group.",                                tags:["Pastel","Xero","Excel"]},
+  {id:23, title:"Tax Consultant",               co:"Deloitte",          prov:"Western Cape",  city:"Cape Town",    type:"Full-time",sal:"R45k–R65k/mo",  src:"LinkedIn",       cat:"Finance & Accounting", posted:"4h ago",  logo:"DL", desc:"Corporate tax advisory and compliance for listed and multinational clients.",                            tags:["SARS","VAT","Tax"]},
+  {id:24, title:"CFO",                          co:"MiWay Insurance",   prov:"Gauteng",       city:"Centurion",    type:"Full-time",sal:"R150k–R200k/mo",src:"CareerJunction", cat:"Finance & Accounting", posted:"7d ago",  logo:"MW", desc:"Lead financial strategy for a top-5 SA short-term insurer.",                                             tags:["IFRS17","Treasury","M&A"]},
+  {id:25, title:"HR Manager",                   co:"Shoprite Group",    prov:"Western Cape",  city:"Brackenfell",  type:"Full-time",sal:"R40k–R55k/mo",  src:"Careers24",      cat:"Human Resources",      posted:"2d ago",  logo:"SR", desc:"Lead HR operations for flagship distribution centre. 500+ employees.",                                   tags:["Labour Law","HRIS"]},
+  {id:26, title:"Talent Acquisition Specialist",co:"BCX",               prov:"Gauteng",       city:"Centurion",    type:"Hybrid",   sal:"R35k–R48k/mo",  src:"LinkedIn",       cat:"Human Resources",      posted:"1d ago",  logo:"BX", desc:"Source and recruit tech talent across BCX's 7 000-person workforce.",                                    tags:["Sourcing","ATS","Headhunting"]},
+  {id:27, title:"HR Generalist",                co:"Woolworths",        prov:"Western Cape",  city:"Cape Town",    type:"Full-time",sal:"R28k–R40k/mo",  src:"PNet",           cat:"Human Resources",      posted:"3h ago",  logo:"WW", desc:"Full employee lifecycle support across Woolworths retail stores.",                                       tags:["LRA","BCEA","Payroll"]},
+  {id:28, title:"Enterprise Sales Executive",   co:"Microsoft SA",      prov:"Gauteng",       city:"Johannesburg", type:"Hybrid",   sal:"R40k + comm",   src:"LinkedIn",       cat:"Sales",                posted:"12h ago", logo:"MS", desc:"Drive Azure and M365 adoption across enterprise accounts in Gauteng.",                                   tags:["B2B","SaaS","Azure"]},
+  {id:29, title:"Business Development Manager", co:"Liquid Telecom",    prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R55k + comm",   src:"Careers24",      cat:"Sales",                posted:"2d ago",  logo:"LT", desc:"Grow enterprise fibre and cloud connectivity revenue across SA.",                                        tags:["Enterprise","Fibre","Cloud"]},
+  {id:30, title:"Insurance Account Manager",    co:"Old Mutual",        prov:"KwaZulu-Natal", city:"Durban",       type:"Full-time",sal:"R30k–R45k+comm",src:"Indeed",         cat:"Sales",                posted:"1d ago",  logo:"OM", desc:"Manage commercial insurance clients and grow premiums year-on-year.",                                    tags:["Insurance","FAIS"]},
+  {id:31, title:"Marketing Manager",            co:"Discovery",         prov:"Gauteng",       city:"Johannesburg", type:"Hybrid",   sal:"R45k–R60k/mo",  src:"CareerJunction", cat:"Marketing",            posted:"6h ago",  logo:"DC", desc:"Drive integrated campaigns across health and life insurance product lines.",                              tags:["Brand","Digital","Analytics"]},
+  {id:32, title:"Digital Marketing Specialist", co:"Shopify SA",        prov:"Western Cape",  city:"Cape Town",    type:"Remote",   sal:"R30k–R42k/mo",  src:"LinkedIn",       cat:"Marketing",            posted:"1d ago",  logo:"SH", desc:"Paid social and SEO campaigns for SA merchants on Shopify.",                                             tags:["Google Ads","Meta Ads","SEO"]},
+  {id:33, title:"Social Media Manager",         co:"Chicken Licken",    prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R20k–R30k/mo",  src:"PNet",           cat:"Marketing",            posted:"3h ago",  logo:"CL", desc:"Run social media for one of SA's most-loved QSR brands.",                                               tags:["TikTok","Instagram"]},
+  {id:34, title:"Operations Manager",           co:"DHL South Africa",  prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R55k–R75k/mo",  src:"Indeed",         cat:"Operations",           posted:"1d ago",  logo:"DH", desc:"Oversee logistics operations across Gauteng. Manage 80+ warehouse staff.",                                tags:["Supply Chain","Lean"]},
+  {id:35, title:"Project Manager – Digital",    co:"Accenture SA",      prov:"Gauteng",       city:"Johannesburg", type:"Hybrid",   sal:"R65k–R90k/mo",  src:"LinkedIn",       cat:"Operations",           posted:"5h ago",  logo:"AC", desc:"Lead digital transformation for major banking and mining clients.",                                      tags:["PMP","Agile","JIRA"]},
+  {id:36, title:"Customer Service Agent",       co:"Vodacom",           prov:"Gauteng",       city:"Midrand",      type:"Full-time",sal:"R12k–R18k/mo",  src:"Indeed",         cat:"Customer Service",     posted:"2h ago",  logo:"VC", desc:"Handle customer queries via phone and digital channels for Vodacom.",                                   tags:["CRM","Call Centre"]},
+  {id:37, title:"Customer Success Manager",     co:"Jumo",              prov:"Western Cape",  city:"Cape Town",    type:"Hybrid",   sal:"R35k–R50k/mo",  src:"LinkedIn",       cat:"Customer Service",     posted:"1d ago",  logo:"JM", desc:"Manage financial institution partners deploying JUMO's credit platform.",                                tags:["Customer Success","Fintech"]},
+  {id:38, title:"ICU Registered Nurse",         co:"Netcare",           prov:"Gauteng",       city:"Pretoria",     type:"Full-time",sal:"R28k–R42k/mo",  src:"LinkedIn",       cat:"Healthcare & Nursing", posted:"8h ago",  logo:"NC", desc:"ICU nurse for Pretoria East hospital. SANC registration essential.",                                     tags:["ICU","SANC","Critical Care"]},
+  {id:39, title:"Pharmacist",                   co:"Clicks Group",      prov:"Western Cape",  city:"Cape Town",    type:"Full-time",sal:"R35k–R50k/mo",  src:"PNet",           cat:"Healthcare & Nursing", posted:"1d ago",  logo:"CK", desc:"Community pharmacist in a high-volume Clicks dispensary. BPharm + SAPC.",                              tags:["Dispensing","SAPC"]},
+  {id:40, title:"Ward Nurse",                   co:"Netcare",           prov:"KwaZulu-Natal", city:"Durban",       type:"Full-time",sal:"R24k–R36k/mo",  src:"Careers24",      cat:"Healthcare & Nursing", posted:"3h ago",  logo:"NC", desc:"General ward nursing at Netcare Durban. SANC registration required.",                                   tags:["SANC","Ward","BLS"]},
+  {id:41, title:"Corporate Legal Advisor",      co:"ENSafrica",         prov:"Western Cape",  city:"Cape Town",    type:"Full-time",sal:"R60k–R90k/mo",  src:"CareerJunction", cat:"Legal",                posted:"3d ago",  logo:"EN", desc:"M&A corporate law specialist. LLB + 6 years PQE required.",                                            tags:["M&A","Corporate Law"]},
+  {id:42, title:"Junior Attorney",              co:"Cliffe Dekker",     prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R30k–R45k/mo",  src:"LinkedIn",       cat:"Legal",                posted:"2d ago",  logo:"CD", desc:"Candidate attorney in corporate and commercial law. LLB essential.",                                    tags:["LLB","Corporate Law"]},
+  {id:43, title:"Primary School Teacher",       co:"Redhill School",    prov:"Gauteng",       city:"Sandton",      type:"Full-time",sal:"R22k–R35k/mo",  src:"Careers24",      cat:"Teaching & Education", posted:"2d ago",  logo:"RS", desc:"Educator for Grades 4–6. STEAM focus. PGCE + SACE required.",                                          tags:["PGCE","IEB","STEAM"]},
+  {id:44, title:"Maths Teacher",                co:"St John's College", prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R25k–R38k/mo",  src:"LinkedIn",       cat:"Teaching & Education", posted:"4d ago",  logo:"SJ", desc:"Teach Maths Grades 10–12 at a leading independent school.",                                            tags:["Maths","CAPS","NSC"]},
+  {id:45, title:"Civil Engineer",               co:"WSP Africa",        prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R50k–R70k/mo",  src:"LinkedIn",       cat:"Construction & Trades",posted:"2d ago",  logo:"WS", desc:"Lead civil infrastructure design across roads, water, municipal services.",                             tags:["Civil 3D","ECSA","Roads"]},
+  {id:46, title:"Master Electrician",           co:"WEC Group",         prov:"KwaZulu-Natal", city:"Durban",       type:"Full-time",sal:"R30k–R45k/mo",  src:"PNet",           cat:"Construction & Trades",posted:"3d ago",  logo:"WE", desc:"Commercial and industrial electrical. Wireman's licence essential.",                                   tags:["Wireman","LV","HV"]},
+  {id:47, title:"Logistics Coordinator",        co:"Imperial Logistics",prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R20k–R32k/mo",  src:"PNet",           cat:"Logistics & Warehousing",posted:"5h ago",logo:"IL", desc:"Coordinate inbound and outbound freight movements for FMCG clients.",                                    tags:["TMS","Freight","Customs"]},
+  {id:48, title:"Warehouse Manager",            co:"Pick n Pay",        prov:"Western Cape",  city:"Cape Town",    type:"Full-time",sal:"R38k–R52k/mo",  src:"Careers24",      cat:"Logistics & Warehousing",posted:"6d ago",logo:"PP", desc:"Run a 40 000m² DC for Pick n Pay's Western Cape retail network.",                                       tags:["WMS","Lean","FMCG"]},
+  {id:49, title:"Executive Assistant",          co:"Rand Merchant Bank",prov:"Gauteng",       city:"Sandton",      type:"Full-time",sal:"R28k–R40k/mo",  src:"LinkedIn",       cat:"Administration",       posted:"1d ago",  logo:"RM", desc:"Support CEO and 3 MDs — diary, travel, board packs, comms.",                                            tags:["Executive Support","MS Office"]},
+  {id:50, title:"IT Support Technician",        co:"BCX",               prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R18k–R28k/mo",  src:"PNet",           cat:"IT & Networking",      posted:"7h ago",  logo:"BX", desc:"1st and 2nd line IT support for large enterprise clients.",                                            tags:["Windows","Active Directory","ITIL"]},
+  {id:51, title:"Network Engineer",             co:"Dimension Data",    prov:"Gauteng",       city:"Johannesburg", type:"Full-time",sal:"R45k–R65k/mo",  src:"LinkedIn",       cat:"IT & Networking",      posted:"2d ago",  logo:"DD", desc:"Design Cisco and Fortinet network solutions for large enterprises.",                                     tags:["Cisco","CCNP","Fortinet"]},
+  {id:52, title:"Mechanical Engineer",          co:"Sasol",             prov:"Mpumalanga",    city:"Secunda",      type:"Full-time",sal:"R60k–R80k/mo",  src:"Indeed",         cat:"Engineering",          posted:"3d ago",  logo:"SS", desc:"Mechanical engineering support for petrochemical plant operations.",                                    tags:["Plant Eng","ASME"]},
+  {id:53, title:"Industrial Engineer",          co:"Toyota SA",         prov:"KwaZulu-Natal", city:"Durban",       type:"Full-time",sal:"R45k–R65k/mo",  src:"Careers24",      cat:"Engineering",          posted:"2d ago",  logo:"TY", desc:"Optimise assembly line efficiency at Toyota's Prospecton plant.",                                      tags:["Lean","Six Sigma","Kaizen"]},
+];
+
+
+
+const CATS  = [...new Set(JOBS.map(j=>j.cat))].sort();
+const PROVS = [...new Set(JOBS.map(j=>j.prov))].sort();
+const LEVELS = ["Entry Level (0–2 yrs)","Mid Level (3–5 yrs)","Senior (6–10 yrs)","Executive (10+ yrs)"];
+const JOB_TYPES = ["Full-time","Part-time","Contract","Remote","Hybrid","Commission"];
+const CITY_MAP = {
+  "Gauteng":["Johannesburg","Pretoria","Sandton","Centurion","Midrand","Soweto"],
+  "Western Cape":["Cape Town","Stellenbosch","Bellville","Brackenfell","Paarl"],
+  "KwaZulu-Natal":["Durban","Pietermaritzburg","Umhlanga","Richards Bay"],
+  "Eastern Cape":["Gqeberha (PE)","East London","Mthatha"],
+  "Free State":["Bloemfontein","Welkom"],
+  "Limpopo":["Polokwane","Tzaneen"],
+  "Mpumalanga":["Secunda","Nelspruit","Witbank"],
+  "North West":["Rustenburg","Klerksdorp"],
+  "Northern Cape":["Kimberley","Upington"],
+};
+
+
+
+function matchJobs(jobs, p) {
+  if (!p?.prov || !p?.cat) return [];
+  return jobs.filter(j => j.prov === p.prov && j.cat === p.cat);
+}
+
+
+
+// ── GLOBAL STYLES ─────────────────────────────────────────────────
+const GS = `
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Outfit:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:${C.white};color:${C.text};font-family:${F.body};-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:${C.bg}}::-webkit-scrollbar-thumb{background:${C.p300};border-radius:4px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(44px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+`;
+
+
+
+// ── PRIMITIVES ────────────────────────────────────────────────────
+function Pill({children,c=C.p600,bg}){
+  return <span style={{background:bg||c+"16",color:c,border:`1px solid ${c}28`,borderRadius:99,padding:"3px 11px",fontSize:11,fontWeight:700,display:"inline-flex",alignItems:"center",whiteSpace:"nowrap"}}>{children}</span>;
+}
+function SrcPill({src}){const s=SRC_STYLE[src]||{c:C.p600,bg:C.p100};return <Pill c={s.c} bg={s.bg}>{src}</Pill>;}
+
+
+
+function Btn({kids,onClick,v="blue",dis,full,sm,sx={}}){
+  const vs={
+    blue:{background:`linear-gradient(135deg,${C.p700},${C.p400})`,color:"#fff",boxShadow:`0 6px 24px ${C.p600}40`},
+    white:{background:C.white,color:C.p700,boxShadow:"0 4px 16px rgba(0,0,0,.12)"},
+    outline:{background:"transparent",color:C.white,border:"2px solid rgba(255,255,255,.5)"},
+    ghost:{background:"transparent",color:C.muted,border:`1px solid ${C.border}`},
+    outlineBlue:{background:"transparent",color:C.p600,border:`1.5px solid ${C.borderMd}`},
+    gold:{background:"linear-gradient(135deg,#A83C00,#E85000)",color:"#fff",boxShadow:"0 6px 20px #A83C0040"},
+    ok:{background:C.okBg,color:C.ok,border:`1px solid ${C.ok}30`},
+  };
+  return <button onClick={onClick} disabled={dis}
+    style={{border:"none",borderRadius:12,fontFamily:F.sub,fontWeight:600,cursor:dis?"not-allowed":"pointer",
+      transition:"all .17s",display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,
+      opacity:dis?.45:1,width:full?"100%":undefined,fontSize:sm?13:15,padding:sm?"9px 18px":"14px 28px",
+      ...vs[v],...sx}}>{kids}</button>;
+}
+
+
+
+function Card({children,sx={},onClick,hover}){
+  const [h,setH]=useState(false);
+  return <div onClick={onClick} onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
+    style={{background:C.white,border:`1px solid ${h&&hover?C.borderMd:C.border}`,borderRadius:18,
+      boxShadow:h&&hover?`0 12px 40px ${C.p600}16`:`0 2px 12px ${C.p600}08`,
+      transition:"all .18s",transform:h&&hover?"translateY(-3px)":"none",cursor:onClick?"pointer":"default",...sx}}>
+    {children}
+  </div>;
+}
+
+
+
+function Avatar({letters="?",size=48}){
+  const cs=[C.p700,C.p600,C.p800,"#0277BD","#01579B"];
+  const c=cs[(letters.charCodeAt(0)||0)%cs.length];
+  return <div style={{width:size,height:size,borderRadius:Math.round(size*.22),background:c,color:"#fff",
+    display:"flex",alignItems:"center",justifyContent:"center",fontFamily:F.sub,fontWeight:800,fontSize:size*.34,flexShrink:0}}>{letters.slice(0,2)}</div>;
+}
+
+
+
+function ProgBar({val,max}){
+  return <div style={{height:5,background:C.p100,borderRadius:99,overflow:"hidden"}}>
+    <div style={{height:"100%",width:`${Math.min(100,(val/max)*100)}%`,background:`linear-gradient(90deg,${C.p700},${C.p400})`,borderRadius:99,transition:"width .5s"}}/>
+  </div>;
+}
+
+
+
+function FInput({label,value,onChange,type="text",ph,note}){
+  const [f,setF]=useState(false);
+  return <div style={{display:"flex",flexDirection:"column",gap:5}}>
+    {label&&<label style={{fontSize:13,fontWeight:600,color:C.textMd,fontFamily:F.sub}}>{label}</label>}
+    <input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={ph}
+      onFocus={()=>setF(true)} onBlur={()=>setF(false)}
+      style={{background:C.white,border:`1.5px solid ${f?C.p500:C.border}`,borderRadius:10,
+        padding:"12px 16px",color:C.text,outline:"none",transition:"border .2s",
+        boxShadow:f?`0 0 0 3px ${C.p500}14`:"none",fontFamily:F.body,fontSize:14}}/>
+    {note&&<p style={{fontSize:11,color:C.muted}}>{note}</p>}
+  </div>;
+}
+
+
+
+function FSel({label,value,onChange,opts}){
+  return <div style={{display:"flex",flexDirection:"column",gap:5}}>
+    {label&&<label style={{fontSize:13,fontWeight:600,color:C.textMd,fontFamily:F.sub}}>{label}</label>}
+    <select value={value} onChange={e=>onChange(e.target.value)}
+      style={{background:C.white,border:`1.5px solid ${C.border}`,borderRadius:10,
+        padding:"12px 16px",color:value?C.text:C.muted,outline:"none",cursor:"pointer",fontFamily:F.body,fontSize:14}}>
+      <option value="">Select…</option>
+      {opts.map(o=><option key={o} value={o}>{o}</option>)}
+    </select>
+  </div>;
+}
+
+
+
+// ── NAV ───────────────────────────────────────────────────────────
+function Nav({onSignup,onLogin,isLoggedIn,onLogout}){
+  const [scrolled,setScrolled]=useState(false);
+  const [mOpen,setMOpen]=useState(false);
+  useEffect(()=>{
+    const h=()=>setScrolled(window.scrollY>50);
+    window.addEventListener("scroll",h); return ()=>window.removeEventListener("scroll",h);
+  },[]);
+  return (
+    <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:1000,
+      background:scrolled?"rgba(255,255,255,.96)":"transparent",
+      backdropFilter:scrolled?"blur(12px)":"none",
+      borderBottom:scrolled?`1px solid ${C.border}`:"none",
+      transition:"all .3s",padding:"0 32px"}}>
+      <div style={{maxWidth:1200,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:70}}>
+        <div style={{fontFamily:F.head,fontWeight:900,fontSize:26,color:scrolled?C.p700:"#fff",letterSpacing:"-0.5px"}}>
+          Work<span style={{color:scrolled?C.p400:C.p200}}>Match</span>
+          <span style={{fontSize:10,fontFamily:F.sub,fontWeight:500,color:scrolled?C.muted:"rgba(255,255,255,.6)",letterSpacing:2,display:"block",marginTop:-3}}>SOUTH AFRICA</span>
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          {!isLoggedIn ? <>
+            <Btn kids="Sign In" v="outline" onClick={onLogin} sm sx={{color:scrolled?C.p600:"#fff",border:`1.5px solid ${scrolled?C.borderMd:"rgba(255,255,255,.4)"}`}}/>
+            <Btn kids="Get Started Free" v={scrolled?"blue":"white"} onClick={onSignup} sm sx={{color:scrolled?"#fff":C.p700}}/>
+          </> : <>
+            <Btn kids="My Jobs →" v={scrolled?"blue":"white"} onClick={onSignup} sm sx={{color:scrolled?"#fff":C.p700}}/>
+            <Btn kids="Sign Out" v="ghost" onClick={onLogout} sm/>
+          </>}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+
+
+// ── TICKER ────────────────────────────────────────────────────────
+function Ticker(){
+  const items=["LinkedIn","PNet","Indeed","Careers24","CareerJunction","53 job categories","9 provinces","Updated every 15 min","73 live jobs","POPIA compliant","Free tier available"];
+  const doubled=[...items,...items];
+  return (
+    <div style={{background:C.p900,padding:"10px 0",overflow:"hidden"}}>
+      <div style={{display:"flex",animation:"ticker 30s linear infinite",width:"max-content"}}>
+        {doubled.map((t,i)=>(
+          <span key={i} style={{color:"rgba(255,255,255,.7)",fontSize:12,fontWeight:500,fontFamily:F.sub,
+            padding:"0 28px",borderRight:"1px solid rgba(255,255,255,.15)",whiteSpace:"nowrap"}}>
+            {i%2===0?"◆ ":""}{t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+
+// ── HERO ──────────────────────────────────────────────────────────
+function Hero({onSignup}){
+  return (
+    <section style={{minHeight:"100vh",background:`linear-gradient(150deg,${C.p900} 0%,${C.p700} 55%,${C.p500} 100%)`,
+      position:"relative",display:"flex",flexDirection:"column",justifyContent:"center",overflow:"hidden"}}>
+      {/* Decorative circles */}
+      <div style={{position:"absolute",top:-120,right:-120,width:480,height:480,borderRadius:"50%",background:"rgba(255,255,255,.05)",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",bottom:-80,left:-80,width:340,height:340,borderRadius:"50%",background:"rgba(255,255,255,.04)",pointerEvents:"none"}}/>
+      <div style={{position:"absolute",top:"30%",right:"8%",width:200,height:200,borderRadius:"50%",background:"rgba(255,255,255,.03)",pointerEvents:"none"}}/>
+
+
+
+      <div style={{maxWidth:1100,margin:"0 auto",padding:"120px 32px 80px",display:"grid",gridTemplateColumns:"1fr 1fr",gap:64,alignItems:"center"}}>
+        {/* Left */}
+        <div style={{animation:"fadeUp .7s ease both"}}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.12)",borderRadius:99,padding:"6px 16px",marginBottom:24,border:"1px solid rgba(255,255,255,.2)"}}>
+            <span style={{width:7,height:7,borderRadius:"50%",background:"#4ADE80",display:"inline-block",animation:"pulse 1.5s infinite"}}/>
+            <span style={{color:"rgba(255,255,255,.85)",fontSize:12,fontWeight:600,fontFamily:F.sub}}>73 live jobs · Updated every 15 minutes</span>
+          </div>
+          <h1 style={{fontFamily:F.head,fontWeight:900,fontSize:58,color:"#fff",lineHeight:1.06,letterSpacing:"-2px",marginBottom:20}}>
+            One place.<br/>
+            <span style={{color:C.p200}}>Every</span> South African<br/>job that matters.
+          </h1>
+          <p style={{color:"rgba(255,255,255,.78)",fontSize:17,lineHeight:1.72,marginBottom:30,fontFamily:F.sub,maxWidth:460}}>
+            WorkMatch pulls jobs from LinkedIn, PNet, Indeed, Careers24 &amp; CareerJunction and shows you <strong style={{color:"#fff"}}>only the ones that match your profession and province</strong>. No noise. No irrelevant listings. Ever.
+          </p>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:36}}>
+            {["LinkedIn","PNet","Indeed","Careers24","CareerJunction"].map(s=>(
+              <span key={s} style={{background:"rgba(255,255,255,.14)",color:"#fff",border:"1px solid rgba(255,255,255,.25)",borderRadius:99,padding:"5px 13px",fontSize:12,fontWeight:600,fontFamily:F.sub}}>{s}</span>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:12}}>
+            <Btn kids="Find My Jobs — Free →" v="white" onClick={onSignup} sx={{fontSize:16,padding:"15px 32px",color:C.p700}}/>
+            <Btn kids="Watch How It Works" v="outline" onClick={onSignup} sx={{fontSize:15}}/>
+          </div>
+          <p style={{marginTop:16,color:"rgba(255,255,255,.4)",fontSize:12,fontFamily:F.sub}}>Free forever · No credit card · POPIA compliant</p>
+        </div>
+
+
+
+        {/* Right — floating job preview cards */}
+        <div style={{position:"relative",height:440,display:"flex",flexDirection:"column",gap:12,animation:"fadeUp .9s ease .2s both"}}>
+          {[
+            {title:"Senior Software Engineer",co:"Takealot",city:"Cape Town",sal:"R65k–R85k/mo",src:"LinkedIn",logo:"TK"},
+            {title:"Financial Accountant",co:"Investec",city:"Sandton",sal:"R50k–R70k/mo",src:"PNet",logo:"IV"},
+            {title:"UX Designer",co:"Yoco",city:"Cape Town",sal:"R30k–R45k/mo",src:"Indeed",logo:"YC"},
+          ].map((j,i)=>(
+            <div key={i} style={{background:"rgba(255,255,255,.95)",borderRadius:14,padding:"16px 18px",
+              boxShadow:"0 8px 32px rgba(0,0,0,.18)",animation:`float ${3+i*.8}s ease-in-out infinite`,
+              transform:`translateX(${i*16}px)`}}>
+              <div style={{display:"flex",gap:12,alignItems:"center"}}>
+                <div style={{width:40,height:40,borderRadius:10,background:C.p100,color:C.p700,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:14,fontFamily:F.sub}}>{j.logo}</div>
+                <div style={{flex:1}}>
+                  <p style={{fontWeight:700,fontSize:14,color:C.text,marginBottom:2,fontFamily:F.sub}}>{j.title}</p>
+                  <p style={{color:C.muted,fontSize:12}}>{j.co} · {j.city}</p>
+                </div>
+                <div style={{textAlign:"right"}}>
+                  <p style={{color:C.p700,fontWeight:700,fontSize:13,fontFamily:F.sub}}>{j.sal}</p>
+                  <SrcPill src={j.src}/>
+                </div>
+              </div>
+            </div>
+          ))}
+          <div style={{position:"absolute",bottom:10,left:0,right:0,textAlign:"center"}}>
+            <span style={{color:"rgba(255,255,255,.5)",fontSize:12,fontFamily:F.sub}}>+66 more matched to your profile</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+
+// ── STATS BAR ─────────────────────────────────────────────────────
+function Stats(){
+  const items=[
+    {n:"73+",l:"Live Jobs"},
+    {n:"5",l:"Job Platforms"},
+    {n:"9",l:"SA Provinces"},
+    {n:"15",l:"Job Categories"},
+    {n:"R50",l:"Pro / month"},
+    {n:"Free",l:"Basic Tier"},
+  ];
+  return (
+    <div style={{background:C.p50,borderTop:`1px solid ${C.border}`,borderBottom:`1px solid ${C.border}`}}>
+      <div style={{maxWidth:1100,margin:"0 auto",padding:"32px",display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:16}}>
+        {items.map((s,i)=>(
+          <div key={i} style={{textAlign:"center"}}>
+            <div style={{fontFamily:F.head,fontWeight:900,fontSize:32,color:C.p700,marginBottom:4}}>{s.n}</div>
+            <div style={{fontSize:13,color:C.muted,fontFamily:F.sub}}>{s.l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+
+// ── HOW IT WORKS ──────────────────────────────────────────────────
+function HowItWorks(){
+  const steps=[
+    {n:"01",icon:"👤",title:"Create Your Profile",desc:"Sign up in 60 seconds. Tell us your province, profession, experience level, and job type preference."},
+    {n:"02",icon:"🎯",title:"Precision Matching",desc:"WorkMatch pulls jobs from all 5 platforms and filters strictly by your category and province. Accountants never see teaching jobs."},
+    {n:"03",icon:"📄",title:"Upload Your CV Once",desc:"Upload your CV or take a photo of a printed one. We store it securely so you can apply to any job with one click."},
+    {n:"04",icon:"🚀",title:"Apply in One Tap",desc:"Hit Apply — WorkMatch submits your CV directly to the employer's platform. No re-entering details on every site."},
+  ];
+  return (
+    <section style={{padding:"96px 32px",background:C.white}} id="how-it-works">
+      <div style={{maxWidth:1100,margin:"0 auto"}}>
+        <div style={{textAlign:"center",marginBottom:64}}>
+          <div style={{display:"inline-block",background:C.p50,color:C.p600,borderRadius:99,padding:"6px 18px",fontSize:12,fontWeight:700,fontFamily:F.sub,marginBottom:14,border:`1px solid ${C.border}`}}>HOW IT WORKS</div>
+          <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:44,color:C.text,marginBottom:14,letterSpacing:"-1px"}}>From sign-up to job match<br/>in under 3 minutes</h2>
+          <p style={{color:C.muted,fontSize:17,maxWidth:540,margin:"0 auto",fontFamily:F.sub}}>WorkMatch is built around one rule: only show you jobs that are actually relevant to you.</p>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:24}}>
+          {steps.map((s,i)=>(
+            <Card key={i} sx={{padding:"32px 28px",textAlign:"center",position:"relative"}}>
+              <div style={{position:"absolute",top:16,right:20,fontFamily:F.head,fontWeight:900,fontSize:48,color:C.p100,lineHeight:1}}>{s.n}</div>
+              <div style={{fontSize:40,marginBottom:16}}>{s.icon}</div>
+              <h3 style={{fontFamily:F.sub,fontWeight:700,fontSize:17,color:C.text,marginBottom:10}}>{s.title}</h3>
+              <p style={{color:C.muted,fontSize:14,lineHeight:1.7,fontFamily:F.body}}>{s.desc}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+
+// ── FEATURES ─────────────────────────────────────────────────────
+function Features(){
+  const feats=[
+    {icon:"🔍",title:"Strict Matching",desc:"Province AND category must match. A nurse in Durban never sees engineering jobs in Cape Town — ever.",color:C.p600},
+    {icon:"📺",title:"Watch Ad, Unlock Free",desc:"No money? Watch a 30-second Google AdSense rewarded ad and get 25 minutes of full Pro access — free.",color:"#1B5720"},
+    {icon:"💳",title:"Pay R50/month",desc:"Upgrade to Pro and unlock unlimited matched jobs, document storage, and one-tap applications. Cancel anytime.",color:C.warn},
+    {icon:"📷",title:"CV Upload or Camera",desc:"Upload a PDF or take a photo of your printed CV. WorkMatch submits it to the employer platform on your behalf.",color:"#6B21A8"},
+    {icon:"🌍",title:"All 9 Provinces",desc:"Whether you're in Polokwane, Durban, Cape Town or Kimberley — WorkMatch has jobs in your area.",color:C.p500},
+    {icon:"⚡",title:"Real-time Aggregation",desc:"Jobs pulled from LinkedIn, PNet, Indeed, Careers24 and CareerJunction — refreshed every 15 minutes.",color:"#B45309"},
+  ];
+  return (
+    <section style={{padding:"96px 32px",background:C.bg}} id="features">
+      <div style={{maxWidth:1100,margin:"0 auto"}}>
+        <div style={{textAlign:"center",marginBottom:64}}>
+          <div style={{display:"inline-block",background:C.p50,color:C.p600,borderRadius:99,padding:"6px 18px",fontSize:12,fontWeight:700,fontFamily:F.sub,marginBottom:14,border:`1px solid ${C.border}`}}>FEATURES</div>
+          <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:44,color:C.text,letterSpacing:"-1px",marginBottom:14}}>Everything you need.<br/>Nothing you don't.</h2>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:24}}>
+          {feats.map((f,i)=>(
+            <Card key={i} sx={{padding:"32px 28px"}} hover>
+              <div style={{width:52,height:52,borderRadius:14,background:f.color+"16",display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,marginBottom:18,border:`1px solid ${f.color}28`}}>{f.icon}</div>
+              <h3 style={{fontFamily:F.sub,fontWeight:700,fontSize:17,color:C.text,marginBottom:9}}>{f.title}</h3>
+              <p style={{color:C.muted,fontSize:14,lineHeight:1.7,fontFamily:F.body}}>{f.desc}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+
+// ── PRICING ───────────────────────────────────────────────────────
+function Pricing({onSignup}){
+  const free=["Up to 7 matched jobs","Province + category filtering","Save up to 3 jobs","View job details","Link to original listings"];
+  const pro=["Unlimited matched jobs","All 5 platforms","CV upload & camera capture","Apply directly via WorkMatch","Document storage (CV, ID, certs)","Save unlimited jobs","Email alerts for new matches","Priority match ranking"];
+  return (
+    <section style={{padding:"96px 32px",background:C.white}} id="pricing">
+      <div style={{maxWidth:1100,margin:"0 auto"}}>
+        <div style={{textAlign:"center",marginBottom:64}}>
+          <div style={{display:"inline-block",background:C.p50,color:C.p600,borderRadius:99,padding:"6px 18px",fontSize:12,fontWeight:700,fontFamily:F.sub,marginBottom:14,border:`1px solid ${C.border}`}}>PRICING</div>
+          <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:44,color:C.text,letterSpacing:"-1px",marginBottom:14}}>Simple, honest pricing</h2>
+          <p style={{color:C.muted,fontSize:16,fontFamily:F.sub}}>Start free. Upgrade when you're ready. Or watch an ad — it's on us.</p>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:24}}>
+          {/* Free */}
+          <Card sx={{padding:"36px 30px"}}>
+            <div style={{fontFamily:F.sub,fontWeight:700,fontSize:14,color:C.muted,marginBottom:10,textTransform:"uppercase",letterSpacing:1}}>Free</div>
+            <div style={{fontFamily:F.head,fontWeight:900,fontSize:48,color:C.text,marginBottom:4}}>R0</div>
+            <div style={{color:C.muted,fontSize:13,fontFamily:F.sub,marginBottom:24}}>forever · no card needed</div>
+            {free.map(f=><div key={f} style={{display:"flex",gap:10,alignItems:"center",marginBottom:10}}>
+              <span style={{color:C.p400,fontWeight:700,fontSize:16}}>✓</span>
+              <span style={{fontSize:14,color:C.textMd,fontFamily:F.body}}>{f}</span>
+            </div>)}
+            <Btn kids="Get Started Free" v="outlineBlue" onClick={onSignup} full sx={{marginTop:24}}/>
+          </Card>
+          {/* Pro */}
+          <Card sx={{padding:"36px 30px",background:`linear-gradient(160deg,${C.p900},${C.p700})`,position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:`linear-gradient(90deg,${C.p300},${C.p400})`}}/>
+            <div style={{position:"absolute",top:16,right:16,background:C.p400,color:"#fff",borderRadius:99,padding:"3px 10px",fontSize:10,fontWeight:700,fontFamily:F.sub}}>BEST VALUE</div>
+            <div style={{fontFamily:F.sub,fontWeight:700,fontSize:14,color:"rgba(255,255,255,.6)",marginBottom:10,textTransform:"uppercase",letterSpacing:1}}>Pro</div>
+            <div style={{fontFamily:F.head,fontWeight:900,fontSize:48,color:"#fff",marginBottom:4}}>R50</div>
+            <div style={{color:"rgba(255,255,255,.6)",fontSize:13,fontFamily:F.sub,marginBottom:24}}>per month · cancel anytime</div>
+            {pro.map(f=><div key={f} style={{display:"flex",gap:10,alignItems:"center",marginBottom:10}}>
+              <span style={{color:C.p200,fontWeight:700,fontSize:16}}>✓</span>
+              <span style={{fontSize:14,color:"rgba(255,255,255,.85)",fontFamily:F.body}}>{f}</span>
+            </div>)}
+            <Btn kids="Upgrade to Pro — R50/mo" v="white" onClick={onSignup} full sx={{marginTop:24,color:C.p700}}/>
+          </Card>
+          {/* Ad unlock */}
+          <Card sx={{padding:"36px 30px",border:`2px solid ${C.okBg}`}}>
+            <div style={{fontFamily:F.sub,fontWeight:700,fontSize:14,color:C.ok,marginBottom:10,textTransform:"uppercase",letterSpacing:1}}>Ad Unlock</div>
+            <div style={{fontFamily:F.head,fontWeight:900,fontSize:48,color:C.text,marginBottom:4}}>Free</div>
+            <div style={{color:C.muted,fontSize:13,fontFamily:F.sub,marginBottom:24}}>watch ad · unlock 25 min Pro</div>
+            <div style={{background:C.okBg,borderRadius:12,padding:"16px 18px",marginBottom:20,border:`1px solid ${C.ok}30`}}>
+              <p style={{fontWeight:700,color:C.ok,fontSize:14,marginBottom:6,fontFamily:F.sub}}>📺 How it works</p>
+              <p style={{fontSize:13,color:C.textMd,lineHeight:1.6,fontFamily:F.body}}>Watch a 30-second Google AdSense rewarded ad. Instantly unlock full Pro access for 25 minutes — no payment, no card.</p>
+            </div>
+            {["All matched jobs visible","Upload CV & apply","Save unlimited jobs","Expires after 25 min"].map(f=><div key={f} style={{display:"flex",gap:10,alignItems:"center",marginBottom:10}}>
+              <span style={{color:C.ok,fontWeight:700,fontSize:16}}>✓</span>
+              <span style={{fontSize:14,color:C.textMd,fontFamily:F.body}}>{f}</span>
+            </div>)}
+            <Btn kids="📺 Watch Ad to Unlock" v="ok" onClick={onSignup} full sx={{marginTop:24,fontSize:14}}/>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+
+// ── CTA BANNER ────────────────────────────────────────────────────
+function CTA({onSignup}){
+  return (
+    <section style={{background:`linear-gradient(135deg,${C.p900},${C.p600})`,padding:"80px 32px"}}>
+      <div style={{maxWidth:700,margin:"0 auto",textAlign:"center"}}>
+        <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:44,color:"#fff",letterSpacing:"-1px",marginBottom:16}}>Your next job is already waiting for you.</h2>
+        <p style={{color:"rgba(255,255,255,.75)",fontSize:17,fontFamily:F.sub,marginBottom:32,lineHeight:1.7}}>Join thousands of South Africans who found their next opportunity through WorkMatch — matched to their province, their profession, their level.</p>
+        <Btn kids="Find My Jobs — It's Free →" v="white" onClick={onSignup} sx={{fontSize:16,padding:"16px 36px",color:C.p700}}/>
+        <p style={{marginTop:16,color:"rgba(255,255,255,.35)",fontSize:12,fontFamily:F.sub}}>No credit card · No spam · Cancel Pro anytime</p>
+      </div>
+    </section>
+  );
+}
+
+
+
+// ── FOOTER ────────────────────────────────────────────────────────
+function Footer(){
+  return (
+    <footer style={{background:C.p900,padding:"48px 32px 24px"}}>
+      <div style={{maxWidth:1100,margin:"0 auto"}}>
+        <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr",gap:40,marginBottom:40}}>
+          <div>
+            <div style={{fontFamily:F.head,fontWeight:900,fontSize:24,color:"#fff",marginBottom:10}}>Work<span style={{color:C.p300}}>Match</span></div>
+            <p style={{color:"rgba(255,255,255,.5)",fontSize:13,lineHeight:1.7,fontFamily:F.body,maxWidth:280}}>SA's smartest job aggregator. Pulling from LinkedIn, PNet, Indeed, Careers24 &amp; CareerJunction — matched to you.</p>
+          </div>
+          {[
+            {title:"Product",links:["How It Works","Features","Pricing","Sign Up"]},
+            {title:"Job Sources",links:["LinkedIn","PNet","Indeed","Careers24","CareerJunction"]},
+            {title:"Legal",links:["Privacy Policy","Terms of Service","POPIA Notice","Contact Us"]},
+          ].map((col,i)=>(
+            <div key={i}>
+              <div style={{fontFamily:F.sub,fontWeight:700,fontSize:13,color:"rgba(255,255,255,.5)",marginBottom:14,textTransform:"uppercase",letterSpacing:1}}>{col.title}</div>
+              {col.links.map(l=><div key={l} style={{color:"rgba(255,255,255,.7)",fontSize:13,fontFamily:F.body,marginBottom:9,cursor:"pointer"}}>{l}</div>)}
+            </div>
+          ))}
+        </div>
+        <div style={{borderTop:"1px solid rgba(255,255,255,.1)",paddingTop:20,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <p style={{color:"rgba(255,255,255,.3)",fontSize:12,fontFamily:F.body}}>© 2025 WorkMatch SA · All rights reserved · Contact: workmatchsa@gmail.com</p>
+          <p style={{color:"rgba(255,255,255,.3)",fontSize:12,fontFamily:F.body}}>Built for South Africa 🇿🇦</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+
+// ═══════════════════════════════════════════════════
+//   APP SCREENS (Auth / Onboard / Feed / Modals)
+// ═══════════════════════════════════════════════════
+
+
+
+function AuthScreen({mode,onDone,onSwitch}){
+  const [form,setForm]=useState({name:"",email:"",phone:"",pw:""});
+  const [agreed,setAgreed]=useState(false);
+  const [loading,setLoading]=useState(false);
+  const [err,setErr]=useState("");
+  const isLogin=mode==="login";
+  const set=k=>v=>setForm(p=>({...p,[k]:v}));
+  const submit=()=>{
+    if(!form.email||!form.pw||(!isLogin&&!form.name)){setErr("Please fill all required fields.");return;}
+    if(!isLogin&&!agreed){setErr("Please accept the Terms of Service.");return;}
+    setErr("");setLoading(true);
+    setTimeout(()=>{setLoading(false);onDone(form);},1000);
+  };
+  return (
+    <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",padding:24,paddingTop:90}}>
+      <div style={{width:"100%",maxWidth:460,animation:"fadeUp .4s ease"}}>
+        <div style={{textAlign:"center",marginBottom:28}}>
+          <div style={{fontFamily:F.head,fontWeight:900,fontSize:28,color:C.p700,marginBottom:7}}>Work<span style={{color:C.p400}}>Match</span></div>
+          <h2 style={{fontFamily:F.sub,fontWeight:700,fontSize:22,marginBottom:4}}>{isLogin?"Welcome back":"Create your free account"}</h2>
+          <p style={{color:C.muted,fontSize:14,fontFamily:F.body}}>{isLogin?"Sign in to your matched jobs":"Find your next opportunity today"}</p>
+        </div>
+        <Card sx={{padding:30}}>
+          <div style={{display:"flex",flexDirection:"column",gap:14}}>
+            {!isLogin&&<FInput label="Full Name *" value={form.name} onChange={set("name")} ph="e.g. Thabo Nkosi"/>}
+            <FInput label="Email Address *" type="email" value={form.email} onChange={set("email")} ph="you@email.com"/>
+            {!isLogin&&<FInput label="Phone Number" value={form.phone} onChange={set("phone")} ph="+27 82 000 0000"/>}
+            <FInput label="Password *" type="password" value={form.pw} onChange={set("pw")} ph="Min 8 characters"/>
+            {!isLogin&&(
+              <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+                <input type="checkbox" id="tos" checked={agreed} onChange={e=>setAgreed(e.target.checked)} style={{marginTop:3,flexShrink:0,cursor:"pointer"}}/>
+                <label htmlFor="tos" style={{fontSize:11,color:C.muted,lineHeight:1.55,cursor:"pointer",fontFamily:F.body}}>
+                  I agree to the WorkMatch <span style={{color:C.p600,fontWeight:600}}>Terms of Service</span> &amp; <span style={{color:C.p600,fontWeight:600}}>Privacy Policy</span>. WorkMatch processes and forwards application documents to employer platforms on your behalf.
+                </label>
+              </div>
+            )}
+            {err&&<p style={{color:C.red,fontSize:13,background:C.redBg,padding:"9px 13px",borderRadius:8,fontFamily:F.body}}>{err}</p>}
+            <Btn kids={loading?"Please wait…":isLogin?"Sign In":"Create Account"} dis={loading} onClick={submit} full sx={{marginTop:4}}/>
+          </div>
+        </Card>
+        <p style={{textAlign:"center",marginTop:16,color:C.muted,fontSize:13,fontFamily:F.body}}>
+          {isLogin?"No account? ":"Already registered? "}
+          <span style={{color:C.p600,fontWeight:700,cursor:"pointer"}} onClick={onSwitch}>{isLogin?"Sign up free":"Sign in"}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+
+
+function OnboardScreen({onDone}){
+  const [step,setStep]=useState(0);
+  const [p,setP]=useState({prov:"",city:"",cat:"",level:"",types:[],salMin:"",salMax:""});
+  const total=5;
+  const sel=(k,v)=>setP(prev=>({...prev,[k]:v}));
+  const tog=(k,v)=>setP(prev=>({...prev,[k]:prev[k].includes(v)?prev[k].filter(x=>x!==v):[...prev[k],v]}));
+  const canNext=[p.prov&&p.city,p.cat,p.level,p.types.length>0,true][step];
+
+
+
+  const Opt=({val,active,onClick})=>(
+    <div onClick={onClick} style={{padding:"12px 16px",borderRadius:10,
+      border:`1.5px solid ${active?C.p600:C.border}`,
+      background:active?C.p50:C.white,color:active?C.p700:C.text,
+      cursor:"pointer",fontSize:14,fontWeight:active?700:400,
+      transition:"all .13s",textAlign:"center",userSelect:"none",fontFamily:F.body}}>{val}</div>
+  );
+
+
+
+  return (
+    <div style={{minHeight:"100vh",background:C.bg,display:"flex",flexDirection:"column",paddingTop:70}}>
+      <div style={{background:C.white,borderBottom:`1px solid ${C.border}`,padding:"16px 32px"}}>
+        <div style={{maxWidth:640,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+          <span style={{fontFamily:F.head,fontWeight:900,color:C.p700,fontSize:20}}>Work<span style={{color:C.p400}}>Match</span></span>
+          <span style={{fontSize:13,color:C.muted,fontFamily:F.sub}}>Step {step+1} of {total}</span>
+        </div>
+        <div style={{maxWidth:640,margin:"0 auto"}}><ProgBar val={step+1} max={total}/></div>
+      </div>
+      <div style={{flex:1,maxWidth:640,margin:"0 auto",width:"100%",padding:"36px 32px 100px"}}>
+        <div key={step} style={{animation:"fadeUp .28s ease"}}>
+          {step===0&&<>
+            <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:32,marginBottom:6}}>Where are you based?</h2>
+            <p style={{color:C.muted,fontSize:15,marginBottom:24,fontFamily:F.sub}}>We only show jobs in your province — no Cape Town listings for someone in Durban.</p>
+            <div style={{display:"flex",flexDirection:"column",gap:16}}>
+              <FSel label="Province" value={p.prov} onChange={v=>{sel("prov",v);sel("city","");}} opts={PROVS}/>
+              {p.prov&&<>
+                <label style={{fontSize:13,fontWeight:600,color:C.textMd,fontFamily:F.sub}}>City / Town</label>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}}>
+                  {(CITY_MAP[p.prov]||[]).map(c=><Opt key={c} val={c} active={p.city===c} onClick={()=>sel("city",c)}/>)}
+                </div>
+              </>}
+            </div>
+          </>}
+          {step===1&&<>
+            <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:32,marginBottom:6}}>What is your profession?</h2>
+            <p style={{color:C.muted,fontSize:15,marginBottom:24,fontFamily:F.sub}}>Only jobs in your exact field. Accountants won't see teaching jobs — ever.</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}}>
+              {CATS.map(c=><Opt key={c} val={c} active={p.cat===c} onClick={()=>sel("cat",c)}/>)}
+            </div>
+          </>}
+          {step===2&&<>
+            <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:32,marginBottom:6}}>Experience level</h2>
+            <p style={{color:C.muted,fontSize:15,marginBottom:24,fontFamily:F.sub}}>Filters out seniority mismatches.</p>
+            <div style={{display:"flex",flexDirection:"column",gap:9}}>
+              {LEVELS.map(l=><Opt key={l} val={l} active={p.level===l} onClick={()=>sel("level",l)}/>)}
+            </div>
+          </>}
+          {step===3&&<>
+            <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:32,marginBottom:6}}>Job types you're open to</h2>
+            <p style={{color:C.muted,fontSize:15,marginBottom:24,fontFamily:F.sub}}>Select all that apply.</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}}>
+              {JOB_TYPES.map(t=><Opt key={t} val={t} active={p.types.includes(t)} onClick={()=>tog("types",t)}/>)}
+            </div>
+          </>}
+          {step===4&&<>
+            <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:32,marginBottom:6}}>Salary expectations</h2>
+            <p style={{color:C.muted,fontSize:15,marginBottom:24,fontFamily:F.sub}}>Optional — we'll match you either way.</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:20}}>
+              <FInput label="Min (R/month)" value={p.salMin} onChange={v=>sel("salMin",v)} ph="e.g. 25000"/>
+              <FInput label="Max (R/month)" value={p.salMax} onChange={v=>sel("salMax",v)} ph="e.g. 60000"/>
+            </div>
+            <div style={{background:C.p50,border:`1px solid ${C.borderMd}`,borderRadius:12,padding:16}}>
+              <p style={{fontSize:13,color:C.muted,fontFamily:F.sub}}>✓ Province: <strong style={{color:C.p700}}>{p.prov}</strong> &nbsp;·&nbsp; ✓ Profession: <strong style={{color:C.p700}}>{p.cat}</strong></p>
+              <p style={{fontSize:12,color:C.faint,marginTop:4,fontFamily:F.body}}>WorkMatch will only ever show you {p.cat} jobs in {p.prov}.</p>
+            </div>
+          </>}
+        </div>
+      </div>
+      <div style={{position:"sticky",bottom:0,background:C.white,borderTop:`1px solid ${C.border}`,padding:"16px 32px",display:"flex",gap:12,maxWidth:"none"}}>
+        <div style={{maxWidth:640,margin:"0 auto",width:"100%",display:"flex",gap:12}}>
+          {step>0&&<Btn kids="← Back" v="ghost" onClick={()=>setStep(s=>s-1)} sx={{minWidth:100}}/>}
+          <Btn kids={step===total-1?"🎯 Show My Jobs":"Continue →"} onClick={()=>step<total-1?setStep(s=>s+1):onDone(p)} dis={!canNext} full/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+// ── JOB CARD ─────────────────────────────────────────────────────
+function JobCard({job,onClick,onSave,saved,i}){
+  return (
+    <Card hover onClick={onClick} sx={{padding:0,overflow:"hidden",animation:"fadeUp .38s ease both",animationDelay:`${i*.04}s`,cursor:"pointer"}}>
+      <div style={{padding:"18px 20px"}}>
+        <div style={{display:"flex",gap:14}}>
+          <Avatar letters={job.logo} size={50}/>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{display:"flex",justifyContent:"space-between",gap:8}}>
+              <div style={{minWidth:0}}>
+                <h3 style={{fontFamily:F.sub,fontWeight:700,fontSize:15,marginBottom:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{job.title}</h3>
+                <p style={{color:C.muted,fontSize:13,fontFamily:F.body}}>{job.co} · {job.city}</p>
+              </div>
+              <button onClick={e=>{e.stopPropagation();onSave(job.id);}}
+                style={{background:"none",border:"none",cursor:"pointer",fontSize:22,color:saved?"#C25700":C.faint,flexShrink:0,lineHeight:1,transition:"color .14s"}}>
+                {saved?"★":"☆"}
+              </button>
+            </div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:9}}>
+              <SrcPill src={job.src}/><Pill c={C.muted}>{job.type}</Pill><Pill c={C.faint}>{job.posted}</Pill>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{borderTop:`1px solid ${C.border}`,padding:"11px 20px",background:C.bg,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <span style={{color:C.p700,fontWeight:700,fontSize:13,fontFamily:F.sub}}>{job.sal}</span>
+        <div style={{display:"flex",gap:5}}>{job.tags.slice(0,3).map(t=><span key={t} style={{background:C.p100,color:C.p700,borderRadius:5,padding:"2px 8px",fontSize:11,fontWeight:600,fontFamily:F.sub}}>{t}</span>)}</div>
+      </div>
+    </Card>
+  );
+}
+
+
+
+// ── JOB DETAIL ────────────────────────────────────────────────────
+function JobDetail({job,onClose,onApply}){
+  if(!job) return null;
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(7,29,74,.5)",backdropFilter:"blur(6px)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:24}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{background:C.white,borderRadius:20,padding:36,width:"100%",maxWidth:580,maxHeight:"88vh",overflowY:"auto",animation:"slideUp .24s ease",boxShadow:"0 24px 80px rgba(7,29,74,.2)"}}>
+        <div style={{display:"flex",justifyContent:"space-between",marginBottom:20}}>
+          <SrcPill src={job.src}/>
+          <button onClick={onClose} style={{background:C.p50,border:"none",color:C.muted,width:32,height:32,borderRadius:"50%",cursor:"pointer",fontSize:16}}>×</button>
+        </div>
+        <div style={{display:"flex",gap:16,marginBottom:20}}>
+          <Avatar letters={job.logo} size={58}/>
+          <div>
+            <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:24,marginBottom:4}}>{job.title}</h2>
+            <p style={{color:C.muted,fontSize:14,fontFamily:F.body}}>{job.co} · {job.city}, {job.prov}</p>
+          </div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:20}}>
+          {[["💰 Salary",job.sal],["🏷️ Type",job.type],["📅 Posted",job.posted],["📍 Location",job.city]].map(([k,v])=>(
+            <div key={k} style={{background:C.bg,borderRadius:10,padding:"12px 14px",border:`1px solid ${C.border}`}}>
+              <div style={{fontSize:10,color:C.muted,marginBottom:3,fontFamily:F.sub}}>{k}</div>
+              <div style={{fontSize:13,fontWeight:700,fontFamily:F.sub}}>{v}</div>
+            </div>
+          ))}
+        </div>
+        <p style={{color:C.muted,fontSize:14,lineHeight:1.78,marginBottom:18,fontFamily:F.body}}>{job.desc}</p>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:24}}>
+          {job.tags.map(t=><span key={t} style={{background:C.p100,color:C.p700,borderRadius:8,padding:"4px 11px",fontSize:12,fontWeight:600,fontFamily:F.sub}}>{t}</span>)}
+        </div>
+        <div style={{display:"flex",gap:10}}>
+          <Btn kids="Apply via WorkMatch" onClick={()=>onApply(job)} full/>
+          <Btn kids={`View on ${job.src}`} v="outlineBlue" onClick={onClose} sx={{minWidth:120}}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+// ── APPLY MODAL ───────────────────────────────────────────────────
+function ApplyModal({job,isPro,onClose,onUpgrade}){
+  const [phase,setPhase]=useState("choose");
+  const [cv,setCv]=useState(null);
+  const [sending,setSending]=useState(false);
+  const fRef=useRef();
+  const vidRef=useRef();
+  const canRef=useRef();
+  const [camOpen,setCamOpen]=useState(false);
+  const [stream,setStream]=useState(null);
+
+
+
+  const openCam=async()=>{
+    try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});setStream(s);setCamOpen(true);setTimeout(()=>{if(vidRef.current)vidRef.current.srcObject=s;},80);}
+    catch{alert("Camera not available. Please upload a file instead.");}
+  };
+  const snap=()=>{
+    const c=canRef.current,v=vidRef.current;c.width=v.videoWidth;c.height=v.videoHeight;
+    c.getContext("2d").drawImage(v,0,0);const url=c.toDataURL("image/jpeg",.85);
+    setCv({name:"cv-photo.jpg",dataUrl:url,isImg:true});
+    if(stream){stream.getTracks().forEach(t=>t.stop());setStream(null);}
+    setCamOpen(false);setPhase("preview");
+  };
+  const fileIn=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{setCv({name:f.name,dataUrl:ev.target.result,isImg:f.type.startsWith("image")});setPhase("preview");};r.readAsDataURL(f);e.target.value="";};
+  const submit=async()=>{setSending(true);await new Promise(r=>setTimeout(r,1800));setSending(false);setPhase("done");};
+  useEffect(()=>()=>{if(stream)stream.getTracks().forEach(t=>t.stop());},[stream]);
+
+
+
+  if(!isPro) return (
+    <div style={{position:"fixed",inset:0,background:"rgba(7,29,74,.5)",backdropFilter:"blur(6px)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:24}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{background:C.white,borderRadius:20,padding:36,width:"100%",maxWidth:480,animation:"slideUp .22s ease"}}>
+        <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:22,marginBottom:10}}>Apply via WorkMatch</h3>
+        <p style={{color:C.muted,fontSize:14,marginBottom:24,fontFamily:F.body}}>Upgrade to Pro to upload your CV or take a camera photo and apply directly through WorkMatch to {job.src}.</p>
+        <Btn kids="🔓 Upgrade to Apply — R50/mo" onClick={onUpgrade} full sx={{marginBottom:10}}/>
+        <Btn kids={`Apply directly on ${job.src}`} v="outlineBlue" onClick={onClose} full sm/>
+      </div>
+    </div>
+  );
+
+
+
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(7,29,74,.5)",backdropFilter:"blur(6px)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+      <div style={{background:C.white,borderRadius:20,padding:36,width:"100%",maxWidth:520,maxHeight:"90vh",overflowY:"auto",animation:"slideUp .22s ease",boxShadow:"0 24px 80px rgba(7,29,74,.2)"}}>
+        {camOpen&&<>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:14}}>
+            <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:20}}>📷 Scan Your CV</h3>
+            <button onClick={()=>{if(stream)stream.getTracks().forEach(t=>t.stop());setCamOpen(false);}} style={{background:C.p50,border:"none",color:C.muted,borderRadius:8,padding:"6px 14px",cursor:"pointer",fontWeight:600}}>Cancel</button>
+          </div>
+          <video ref={vidRef} autoPlay playsInline style={{width:"100%",borderRadius:12,background:"#000",minHeight:220}}/>
+          <canvas ref={canRef} style={{display:"none"}}/>
+          <Btn kids="📸 Capture CV" onClick={snap} full sx={{marginTop:14}}/>
+        </>}
+
+
+
+        {!camOpen&&phase==="choose"&&<>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+            <div>
+              <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:20}}>Apply: {job.title}</h3>
+              <p style={{color:C.muted,fontSize:13,marginTop:2,fontFamily:F.body}}>{job.co} · via {job.src}</p>
+            </div>
+            <button onClick={onClose} style={{background:C.p50,border:"none",color:C.muted,width:32,height:32,borderRadius:"50%",cursor:"pointer",fontSize:16}}>×</button>
+          </div>
+          <p style={{color:C.muted,fontSize:14,marginTop:14,marginBottom:22,fontFamily:F.body}}>Attach your CV and WorkMatch will submit it to {job.src} on your behalf.</p>
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div onClick={()=>fRef.current?.click()} style={{border:`2px dashed ${C.p400}55`,borderRadius:14,padding:"26px 20px",textAlign:"center",cursor:"pointer",background:C.p50,transition:"all .13s"}}
+              onMouseEnter={e=>{e.currentTarget.style.background=C.p100;e.currentTarget.style.borderColor=C.p500;}}
+              onMouseLeave={e=>{e.currentTarget.style.background=C.p50;e.currentTarget.style.borderColor=C.p400+"55";}}>
+              <div style={{fontSize:32,marginBottom:8}}>📄</div>
+              <p style={{fontWeight:700,color:C.p700,marginBottom:2,fontFamily:F.sub}}>Upload CV / Document</p>
+              <p style={{color:C.muted,fontSize:12,fontFamily:F.body}}>PDF, DOCX, JPG, PNG · Max 10 MB</p>
+            </div>
+            <input ref={fRef} type="file" style={{display:"none"}} onChange={fileIn} accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
+            <div onClick={openCam} style={{border:`2px solid ${C.borderMd}`,borderRadius:14,padding:"20px",textAlign:"center",cursor:"pointer",background:C.white,transition:"all .13s"}}
+              onMouseEnter={e=>e.currentTarget.style.background=C.p50}
+              onMouseLeave={e=>e.currentTarget.style.background=C.white}>
+              <div style={{fontSize:32,marginBottom:8}}>📷</div>
+              <p style={{fontWeight:700,color:C.text,marginBottom:2,fontFamily:F.sub}}>Take a Photo of Your CV</p>
+              <p style={{color:C.muted,fontSize:12,fontFamily:F.body}}>Use your camera to scan a printed CV</p>
+            </div>
+          </div>
+        </>}
+
+
+
+        {!camOpen&&phase==="preview"&&<>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:16}}>
+            <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:20}}>Confirm & Submit</h3>
+            <button onClick={()=>setPhase("choose")} style={{background:C.p50,border:"none",color:C.p700,borderRadius:8,padding:"6px 14px",cursor:"pointer",fontWeight:600,fontFamily:F.sub}}>← Change</button>
+          </div>
+          {cv?.isImg&&<img src={cv.dataUrl} alt="CV" style={{width:"100%",borderRadius:12,marginBottom:14,maxHeight:220,objectFit:"cover",border:`1px solid ${C.border}`}}/>}
+          <Card sx={{padding:"14px 18px",marginBottom:14}}>
+            <div style={{display:"flex",gap:12,alignItems:"center"}}>
+              <span style={{fontSize:28}}>📄</span>
+              <div><p style={{fontWeight:600,fontSize:14,fontFamily:F.sub}}>{cv?.name}</p><p style={{color:C.muted,fontSize:12,fontFamily:F.body}}>Ready to submit to {job.src}</p></div>
+            </div>
+          </Card>
+          <div style={{background:C.p50,border:`1px solid ${C.border}`,borderRadius:10,padding:"11px 14px",marginBottom:18}}>
+            <p style={{fontSize:12,color:C.muted,fontFamily:F.body}}>Applying for: <strong style={{color:C.text}}>{job.title}</strong> at {job.co} via {job.src}</p>
+          </div>
+          <Btn kids={sending?"Submitting…":"✓ Submit Application"} dis={sending} onClick={submit} full/>
+        </>}
+
+
+
+        {phase==="done"&&<div style={{textAlign:"center",padding:"28px 0"}}>
+          <div style={{width:68,height:68,background:C.okBg,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px",fontSize:28}}>✓</div>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,color:C.ok,marginBottom:8}}>Application Submitted!</h3>
+          <p style={{color:C.muted,fontSize:14,marginBottom:8,fontFamily:F.body}}>Your CV has been sent to <strong>{job.co}</strong> via <strong>{job.src}</strong>.</p>
+          <p style={{color:C.muted,fontSize:13,marginBottom:26,fontFamily:F.body}}>WorkMatch has processed a secure copy for your records.</p>
+          <Btn kids="Back to Jobs" onClick={onClose} full/>
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+
+
+// ── AD MODAL ─────────────────────────────────────────────────────
+function AdModal({onDone,onClose}){
+  const [phase,setPhase]=useState("loading");
+  const [secs,setSecs]=useState(30);
+  const timer=useRef();
+  useEffect(()=>{const t=setTimeout(()=>setPhase("ready"),1300);return()=>clearTimeout(t);},[]);
+  const startAd=()=>{
+    setPhase("playing");setSecs(30);let s=30;
+    timer.current=setInterval(()=>{s--;setSecs(s);if(s<=0){clearInterval(timer.current);setPhase("done");}},1000);
+  };
+  useEffect(()=>()=>clearInterval(timer.current),[]);
+  const pct=Math.round(((30-secs)/30)*100);
+
+
+
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(7,29,74,.65)",backdropFilter:"blur(6px)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+      <Card sx={{width:"100%",maxWidth:440,padding:0,overflow:"hidden",animation:"slideUp .26s ease"}}>
+        {phase==="loading"&&<div style={{padding:"56px 36px",textAlign:"center"}}>
+          <div style={{width:44,height:44,border:`3px solid ${C.p200}`,borderTop:`3px solid ${C.p600}`,borderRadius:"50%",animation:"spin .8s linear infinite",margin:"0 auto 18px"}}/>
+          <p style={{color:C.muted,fontSize:14,fontFamily:F.body}}>Loading ad…</p>
+          <p style={{color:C.faint,fontSize:10,marginTop:6,fontFamily:F.body}}>ca-app-pub-3940256099942544/1712485313</p>
+        </div>}
+        {phase==="ready"&&<div style={{padding:36,textAlign:"center"}}>
+          <div style={{fontSize:44,marginBottom:14}}>📺</div>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,marginBottom:8}}>Watch & Unlock Pro</h3>
+          <p style={{color:C.muted,fontSize:14,lineHeight:1.7,marginBottom:22,fontFamily:F.body}}>Watch a <strong>30-second</strong> Google AdSense rewarded ad and get full <strong style={{color:C.p600}}>WorkMatch Pro</strong> access for <strong style={{color:C.p600}}>25 minutes</strong> — completely free.</p>
+          {["See all matched jobs","Upload CV & apply directly","Save unlimited jobs","Expires after 25 minutes"].map(f=>(
+            <div key={f} style={{display:"flex",gap:10,alignItems:"center",marginBottom:9,textAlign:"left"}}>
+              <span style={{color:C.ok,fontWeight:700,fontSize:16}}>✓</span>
+              <span style={{fontSize:14,color:C.textMd,fontFamily:F.body}}>{f}</span>
+            </div>
+          ))}
+          <Btn kids="▶ Watch Ad Now" onClick={startAd} full sx={{marginTop:18,marginBottom:10}}/>
+          <Btn kids="No thanks" v="ghost" onClick={onClose} full sm/>
+          <p style={{color:C.faint,fontSize:10,marginTop:12,fontFamily:F.body}}>Google AdSense · ca-app-pub-3940256099942544/1712485313</p>
+        </div>}
+        {phase==="playing"&&<>
+          <div style={{height:200,background:`linear-gradient(135deg,${C.p900},${C.p600},${C.p400})`,display:"flex",alignItems:"center",justifyContent:"center",position:"relative"}}>
+            <div style={{textAlign:"center"}}>
+              <div style={{fontSize:36,marginBottom:8}}>🏢</div>
+              <p style={{color:"#fff",fontWeight:700,fontSize:15,fontFamily:F.sub}}>Google AdSense</p>
+              <p style={{color:"rgba(255,255,255,.6)",fontSize:12,fontFamily:F.body}}>Rewarded Advertisement</p>
+            </div>
+            <div style={{position:"absolute",top:12,right:14,background:"rgba(0,0,0,.55)",color:"#fff",borderRadius:6,padding:"4px 10px",fontSize:12,fontWeight:700,fontFamily:F.sub}}>Ad · {secs}s</div>
+          </div>
+          <div style={{padding:"18px 28px"}}>
+            <div style={{height:5,background:C.p100,borderRadius:99,overflow:"hidden",marginBottom:10}}>
+              <div style={{height:"100%",width:`${pct}%`,background:`linear-gradient(90deg,${C.p700},${C.p400})`,borderRadius:99,transition:"width 1s linear"}}/>
+            </div>
+            <p style={{color:C.muted,fontSize:13,textAlign:"center",animation:"pulse 1.2s infinite",fontFamily:F.body}}>Do not close — <strong style={{color:C.p600}}>{secs}s remaining</strong></p>
+          </div>
+        </>}
+        {phase==="done"&&<div style={{padding:36,textAlign:"center"}}>
+          <div style={{width:64,height:64,background:C.okBg,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px",fontSize:26}}>✓</div>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,color:C.ok,marginBottom:8}}>Reward Granted!</h3>
+          <p style={{color:C.muted,fontSize:14,marginBottom:22,fontFamily:F.body}}>You have <strong style={{color:C.p600}}>25 minutes</strong> of full Pro access.</p>
+          <Btn kids="🚀 View All My Jobs" onClick={onDone} full/>
+        </div>}
+      </Card>
+    </div>
+  );
+}
+
+
+
+// ── PAYMENT MODAL ─────────────────────────────────────────────────
+function PayModal({onDone,onClose}){
+  const [step,setStep]=useState("plan");
+  const [method,setMethod]=useState("card");
+  const [card,setCard]=useState({name:"",num:"",exp:"",cvv:""});
+  const ref=useRef(`WM-${Math.floor(Math.random()*999999)}`);
+  const fmt4=v=>v.replace(/\D/g,"").slice(0,16).replace(/(.{4})/g,"$1 ").trim();
+  const fmtE=v=>{const d=v.replace(/\D/g,"").slice(0,4);return d.length>2?d.slice(0,2)+"/"+d.slice(2):d;};
+  const go=()=>{setStep("processing");setTimeout(()=>setStep("done"),2600);};
+  const set=k=>v=>setCard(p=>({...p,[k]:v}));
+
+
+
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(7,29,74,.65)",backdropFilter:"blur(6px)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+      <Card sx={{width:"100%",maxWidth:480,padding:0,overflow:"hidden",animation:"slideUp .26s ease"}}>
+        <div style={{background:`linear-gradient(135deg,${C.p900},${C.p600})`,padding:"20px 28px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div>
+            <div style={{fontFamily:F.head,fontWeight:900,fontSize:20,color:"#fff"}}>WorkMatch Pro</div>
+            <div style={{color:"rgba(255,255,255,.6)",fontSize:12,fontFamily:F.body}}>Secure checkout · PayFast · PCI DSS Compliant</div>
+          </div>
+          {step!=="processing"&&step!=="done"&&<button onClick={onClose} style={{background:"rgba(255,255,255,.18)",border:"none",color:"#fff",width:30,height:30,borderRadius:"50%",cursor:"pointer",fontSize:16}}>×</button>}
+        </div>
+        <div style={{padding:"24px 28px"}}>
+          {step==="plan"&&<>
+            <div style={{background:C.p50,border:`2px solid ${C.p500}`,borderRadius:14,padding:20,marginBottom:20,textAlign:"center"}}>
+              <div style={{fontFamily:F.head,fontWeight:900,fontSize:42,color:C.p700}}>R50</div>
+              <div style={{color:C.muted,fontSize:13,fontFamily:F.sub,marginBottom:14}}>per month · cancel anytime</div>
+              {["Unlimited matched jobs","All 5 platforms","CV upload & camera","Apply via WorkMatch","Document storage","Email alerts"].map(f=>(
+                <div key={f} style={{display:"flex",gap:10,alignItems:"center",marginBottom:8,textAlign:"left"}}>
+                  <span style={{color:C.p600,fontWeight:700}}>✓</span>
+                  <span style={{fontSize:13,color:C.textMd,fontFamily:F.body}}>{f}</span>
+                </div>
+              ))}
+            </div>
+            <label style={{fontSize:13,fontWeight:600,color:C.textMd,display:"block",marginBottom:8,fontFamily:F.sub}}>Payment method</label>
+            <div style={{display:"flex",gap:8,marginBottom:18}}>
+              {[["card","💳 Card"],["eft","🏦 EFT"],["instant","⚡ Instant EFT"]].map(([id,lbl])=>(
+                <div key={id} onClick={()=>setMethod(id)} style={{flex:1,padding:"10px 6px",borderRadius:10,border:`1.5px solid ${method===id?C.p500:C.border}`,background:method===id?C.p50:C.white,cursor:"pointer",textAlign:"center",fontSize:12,fontWeight:method===id?700:400,color:method===id?C.p700:C.muted,transition:"all .13s",fontFamily:F.sub}}>{lbl}</div>
+              ))}
+            </div>
+            <Btn kids="Continue to Payment →" onClick={()=>setStep("details")} full/>
+            <p style={{textAlign:"center",color:C.faint,fontSize:11,marginTop:10,fontFamily:F.body}}>🔒 256-bit SSL · PCI DSS Compliant</p>
+          </>}
+          {step==="details"&&<>
+            <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:18}}>
+              <button onClick={()=>setStep("plan")} style={{background:C.p50,border:"none",color:C.p700,borderRadius:8,padding:"7px 14px",cursor:"pointer",fontWeight:600,fontSize:13,fontFamily:F.sub}}>← Back</button>
+              <span style={{fontWeight:700,color:C.text,fontSize:15,fontFamily:F.sub}}>{method==="card"?"💳 Card details":method==="eft"?"🏦 EFT Payment":"⚡ Instant EFT"}</span>
+            </div>
+            {method==="card"&&<div style={{display:"flex",flexDirection:"column",gap:14}}>
+              <FInput label="Cardholder name" value={card.name} onChange={set("name")} ph="Name as on card"/>
+              <FInput label="Card number" value={card.num} onChange={v=>setCard(p=>({...p,num:fmt4(v)}))} ph="1234 5678 9012 3456"/>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+                <FInput label="Expiry" value={card.exp} onChange={v=>setCard(p=>({...p,exp:fmtE(v)}))} ph="MM/YY"/>
+                <FInput label="CVV" value={card.cvv} onChange={v=>setCard(p=>({...p,cvv:v.replace(/\D/g,"").slice(0,3)}))} ph="123"/>
+              </div>
+              <div style={{display:"flex",gap:6,justifyContent:"center"}}>
+                {["VISA","MC","AMEX","Maestro"].map(b=><span key={b} style={{background:C.p50,border:`1px solid ${C.border}`,borderRadius:5,padding:"2px 8px",fontSize:10,fontWeight:700,color:C.muted,fontFamily:F.sub}}>{b}</span>)}
+              </div>
+              <Btn kids="Pay R50.00" onClick={go} dis={!card.name||card.num.length<19||!card.exp||card.cvv.length<3} full/>
+            </div>}
+            {method==="eft"&&<>
+              <div style={{background:C.p50,border:`1px solid ${C.borderMd}`,borderRadius:12,padding:18,marginBottom:16}}>
+                {[["Bank","First National Bank"],["Account","62842910045"],["Branch","250655"],["Type","Current"],["Reference",ref.current],["Amount","R50.00"]].map(([k,v])=>(
+                  <div key={k} style={{display:"flex",justifyContent:"space-between",marginBottom:9,fontSize:13}}>
+                    <span style={{color:C.muted,fontFamily:F.body}}>{k}</span><span style={{fontWeight:700,fontFamily:F.sub}}>{v}</span>
+                  </div>
+                ))}
+              </div>
+              <Btn kids="I've Made the Payment" onClick={go} full/>
+            </>}
+            {method==="instant"&&<>
+              <p style={{color:C.muted,fontSize:13,marginBottom:16,lineHeight:1.6,fontFamily:F.body}}>Select your bank to pay R50.00 via Instant EFT.</p>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:18}}>
+                {["ABSA","Standard Bank","Nedbank","FNB","Capitec","Investec"].map(b=>(
+                  <div key={b} style={{background:C.p50,border:`1px solid ${C.border}`,borderRadius:10,padding:"12px 6px",textAlign:"center",fontSize:12,fontWeight:600,color:C.text,cursor:"pointer",fontFamily:F.sub}}>{b}</div>
+                ))}
+              </div>
+              <Btn kids="Pay via Instant EFT" onClick={go} full/>
+            </>}
+          </>}
+          {step==="processing"&&<div style={{textAlign:"center",padding:"40px 0"}}>
+            <div style={{width:48,height:48,border:`3px solid ${C.p200}`,borderTop:`3px solid ${C.p600}`,borderRadius:"50%",animation:"spin .8s linear infinite",margin:"0 auto 18px"}}/>
+            <h4 style={{fontFamily:F.head,fontWeight:900,fontSize:20,marginBottom:8}}>Processing Payment…</h4>
+            <p style={{color:C.muted,fontSize:14,fontFamily:F.body}}>Please do not close this window.</p>
+          </div>}
+          {step==="done"&&<div style={{textAlign:"center",padding:"24px 0"}}>
+            <div style={{width:68,height:68,background:C.okBg,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px",fontSize:28}}>✓</div>
+            <h4 style={{fontFamily:F.head,fontWeight:900,fontSize:24,color:C.ok,marginBottom:8}}>Payment Successful!</h4>
+            <p style={{color:C.muted,fontSize:14,marginBottom:22,fontFamily:F.body}}>Welcome to WorkMatch Pro — you're fully unlocked.</p>
+            <Btn kids="🚀 View All My Jobs" onClick={onDone} full/>
+          </div>}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+
+
+// ── PAYWALL ───────────────────────────────────────────────────────
+function Paywall({locked,onPay,onAd,onClose}){
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(7,29,74,.6)",backdropFilter:"blur(6px)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+      <Card sx={{width:"100%",maxWidth:440,padding:0,overflow:"hidden",animation:"slideUp .24s ease"}}>
+        <div style={{background:`linear-gradient(135deg,${C.p900},${C.p600})`,padding:"28px 32px",textAlign:"center"}}>
+          <div style={{fontSize:36,marginBottom:10}}>🔓</div>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,color:"#fff",marginBottom:4}}>Unlock All Your Matches</h3>
+          <p style={{color:"rgba(255,255,255,.75)",fontSize:14,fontFamily:F.body}}>You've seen 7 jobs — <strong style={{color:"#fff"}}>{locked}</strong> more matched jobs are hidden</p>
+        </div>
+        <div style={{padding:"24px 28px"}}>
+          <div onClick={onPay} style={{border:`2px solid ${C.p500}`,borderRadius:14,padding:"17px 20px",marginBottom:12,cursor:"pointer",background:C.p50,transition:"all .13s"}}
+            onMouseEnter={e=>e.currentTarget.style.background=C.p100}
+            onMouseLeave={e=>e.currentTarget.style.background=C.p50}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+              <span style={{fontWeight:700,color:C.p700,fontSize:15,fontFamily:F.sub}}>💳 WorkMatch Pro</span>
+              <span style={{fontFamily:F.head,fontWeight:900,color:C.p700,fontSize:20}}>R50/mo</span>
+            </div>
+            <p style={{color:C.muted,fontSize:13,fontFamily:F.body}}>Unlimited access · CV upload · Apply directly · Cancel anytime</p>
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:12,margin:"16px 0"}}>
+            <div style={{flex:1,height:1,background:C.border}}/><span style={{color:C.faint,fontSize:11,fontWeight:600,fontFamily:F.sub}}>OR FREE OPTION</span><div style={{flex:1,height:1,background:C.border}}/>
+          </div>
+          <div onClick={onAd} style={{border:`1.5px solid ${C.borderMd}`,borderRadius:14,padding:"17px 20px",marginBottom:18,cursor:"pointer",background:C.white,transition:"all .13s"}}
+            onMouseEnter={e=>e.currentTarget.style.background=C.p50}
+            onMouseLeave={e=>e.currentTarget.style.background=C.white}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+              <span style={{fontWeight:700,color:C.text,fontSize:15,fontFamily:F.sub}}>📺 Watch a Short Ad</span>
+              <Pill c={C.ok}>FREE</Pill>
+            </div>
+            <p style={{color:C.muted,fontSize:13,fontFamily:F.body}}>30-sec Google AdSense rewarded ad → unlock Pro for 25 min</p>
+          </div>
+          <Btn kids="Stay on free plan (7 jobs only)" v="ghost" onClick={onClose} full sm/>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+
+
+// ── JOB FEED (FULL APP) ───────────────────────────────────────────
+function JobFeed({profile,onLogout}){
+  const [tab,setTab]=useState("feed");
+  const [saved,setSaved]=useState([]);
+  const [sel,setSel]=useState(null);
+  const [applyJob,setApplyJob]=useState(null);
+  const [showPW,setShowPW]=useState(false);
+  const [showPay,setShowPay]=useState(false);
+  const [showAd,setShowAd]=useState(false);
+  const [filt,setFilt]=useState("All");
+  const [q,setQ]=useState("");
+  const [isPro,setIsPro]=useState(false);
+  const [adMins,setAdMins]=useState(0);
+  const canAll=isPro||adMins>0;
+
+
+
+  useEffect(()=>{if(adMins<=0)return;const t=setInterval(()=>setAdMins(m=>Math.max(0,m-1)),60000);return()=>clearInterval(t);},[adMins]);
+
+
+
+  const matched=matchJobs(JOBS,profile);
+  const searched=matched.filter(j=>{if(!q)return true;const lq=q.toLowerCase();return j.title.toLowerCase().includes(lq)||j.co.toLowerCase().includes(lq)||j.tags.some(t=>t.toLowerCase().includes(lq));});
+  const filtered=filt==="All"?searched:searched.filter(j=>j.type===filt||j.src===filt);
+  const visible=canAll?filtered:filtered.slice(0,7);
+  const lockedN=canAll?0:Math.max(0,filtered.length-7);
+  const savedJobs=JOBS.filter(j=>saved.includes(j.id));
+  const toggleSave=id=>setSaved(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);
+
+
+
+  // Docs state
+  const [docs,setDocs]=useState([]);
+  const [dtype,setDtype]=useState("CV / Resume");
+  const fRef=useRef();
+  const dtypes=["CV / Resume","Cover Letter","ID Document","Matric Certificate","Degree / Diploma","Professional Certificate","Reference Letter"];
+  const onFile=e=>{const f=e.target.files[0];if(!f)return;setDocs(p=>[...p,{name:f.name,size:(f.size/1024).toFixed(0)+"KB",type:dtype,date:new Date().toLocaleDateString("en-ZA")}]);e.target.value="";};
+
+
+
+  const TABS=[{id:"feed",icon:"⊞",label:"Jobs"},{id:"saved",icon:"★",label:"Saved"},{id:"docs",icon:"📁",label:"Documents"},{id:"profile",icon:"◉",label:"Profile"}];
+
+
+
+  return (
+    <div style={{minHeight:"100vh",background:C.bg,paddingTop:70}}>
+      {/* Feed header */}
+      <div style={{background:C.white,borderBottom:`1px solid ${C.border}`,position:"sticky",top:70,zIndex:40,boxShadow:`0 2px 12px ${C.p600}08`}}>
+        <div style={{maxWidth:900,margin:"0 auto",padding:"14px 32px 0"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <div>
+              <h2 style={{fontFamily:F.head,fontWeight:900,fontSize:22,color:C.p700}}>My Matched Jobs</h2>
+              <p style={{fontSize:12,color:C.muted,fontFamily:F.body}}>{profile.city}, {profile.prov} · {profile.cat}</p>
+            </div>
+            <div style={{display:"flex",gap:10,alignItems:"center"}}>
+              {canAll?<Pill c={C.p600}>{isPro?"✦ Pro":`📺 ${adMins}m left`}</Pill>:<div onClick={()=>setShowPW(true)} style={{cursor:"pointer"}}><Pill c={C.warn}>FREE · Upgrade ↑</Pill></div>}
+            </div>
+          </div>
+          {tab==="feed"&&<div style={{position:"relative",marginBottom:12}}>
+            <input value={q} onChange={e=>setQ(e.target.value)} placeholder={`Search ${profile.cat} jobs in ${profile.prov}…`}
+              style={{width:"100%",background:C.bg,border:`1.5px solid ${C.border}`,borderRadius:10,padding:"10px 16px 10px 36px",fontSize:14,color:C.text,outline:"none",fontFamily:F.body}}/>
+            <span style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",color:C.faint,fontSize:15}}>🔍</span>
+          </div>}
+          <div style={{display:"flex",gap:0}}>
+            {TABS.map(t=>(
+              <button key={t.id} onClick={()=>setTab(t.id)} style={{flex:1,background:"none",border:"none",borderBottom:`2.5px solid ${tab===t.id?C.p600:"transparent"}`,color:tab===t.id?C.p600:C.muted,padding:"10px 4px",cursor:"pointer",fontFamily:F.sub,fontSize:13,fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center",gap:6,transition:"all .13s"}}>
+                <span>{t.icon}</span>{t.label}
+                {t.id==="saved"&&saved.length>0&&<span style={{background:C.p600,color:"#fff",borderRadius:99,padding:"1px 6px",fontSize:9,fontWeight:800}}>{saved.length}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+
+
+      <div style={{maxWidth:900,margin:"0 auto",padding:"24px 32px 80px"}}>
+        {tab==="feed"&&<>
+          <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:16}}>
+            {["All","Full-time","Remote","Hybrid","Contract","LinkedIn","PNet","Indeed","Careers24"].map(f=>(
+              <button key={f} onClick={()=>setFilt(f)} style={{background:filt===f?C.p600:C.white,color:filt===f?"#fff":C.muted,border:`1.5px solid ${filt===f?C.p600:C.border}`,borderRadius:99,padding:"6px 14px",fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:F.sub,transition:"all .13s"}}>{f}</button>
+            ))}
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+            <p style={{color:C.muted,fontSize:13,fontFamily:F.body}}>
+              <strong style={{color:C.p700}}>{canAll?filtered.length:Math.min(7,filtered.length)}</strong>
+              {!canAll&&filtered.length>7&&` of ${filtered.length}`}
+              {" "}{profile.cat} jobs · {profile.city}
+            </p>
+            {!canAll&&lockedN>0&&<span style={{color:C.p600,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:F.sub}} onClick={()=>setShowPW(true)}>+{lockedN} locked →</span>}
+          </div>
+          {filtered.length===0?(
+            <div style={{textAlign:"center",padding:"64px 20px"}}>
+              <div style={{fontSize:44,marginBottom:14}}>🔍</div>
+              <h4 style={{fontFamily:F.head,fontWeight:900,fontSize:24,marginBottom:8}}>No jobs found</h4>
+              <p style={{color:C.muted,fontSize:15,lineHeight:1.65,fontFamily:F.body}}>No <strong>{profile.cat}</strong> listings in <strong>{profile.prov}</strong> match this filter. New jobs are added every 15 minutes.</p>
+            </div>
+          ):(
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+              {visible.map((j,idx)=><JobCard key={j.id} job={j} i={idx} onClick={()=>setSel(j)} onSave={toggleSave} saved={saved.includes(j.id)}/>)}
+              {!canAll&&lockedN>0&&(
+                <div style={{gridColumn:"1/-1",position:"relative"}}>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+                    {filtered.slice(7,9).map(j=>(
+                      <div key={j.id} style={{filter:"blur(6px)",pointerEvents:"none",userSelect:"none",opacity:.5}}>
+                        <JobCard job={j} i={0} onClick={()=>{}} onSave={()=>{}} saved={false}/>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{position:"absolute",inset:0,background:`linear-gradient(to bottom,transparent,${C.bg} 50%)`,display:"flex",alignItems:"flex-end",justifyContent:"center",paddingBottom:20}}>
+                    <Btn kids={`🔓 Unlock ${lockedN} more ${profile.cat} jobs`} onClick={()=>setShowPW(true)} sx={{boxShadow:`0 6px 24px ${C.p600}44`}}/>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>}
+
+
+
+        {tab==="saved"&&<>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,marginBottom:20}}>Saved Jobs</h3>
+          {savedJobs.length===0?(
+            <div style={{textAlign:"center",padding:"64px 20px",color:C.muted}}>
+              <div style={{fontSize:44,marginBottom:14}}>☆</div>
+              <p style={{fontSize:16,fontFamily:F.body}}>No saved jobs yet — click ☆ on any listing to save it.</p>
+            </div>
+          ):(
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+              {savedJobs.map((j,idx)=><JobCard key={j.id} job={j} i={idx} onClick={()=>setSel(j)} onSave={toggleSave} saved/>)}
+            </div>
+          )}
+        </>}
+
+
+
+        {tab==="docs"&&<div style={{maxWidth:560}}>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,marginBottom:6}}>My Documents</h3>
+          <p style={{color:C.muted,fontSize:14,marginBottom:20,fontFamily:F.body}}>Upload once — attach to any application instantly.</p>
+          {!canAll?(
+            <div style={{textAlign:"center",padding:"48px 24px",background:C.p50,borderRadius:16,border:`1px solid ${C.border}`}}>
+              <div style={{fontSize:44,marginBottom:14}}>📁</div>
+              <h4 style={{fontFamily:F.sub,fontWeight:700,fontSize:20,marginBottom:8}}>Document Storage — Pro Feature</h4>
+              <p style={{color:C.muted,fontSize:14,marginBottom:22,fontFamily:F.body}}>Upload your CV, certificates, and ID to apply with one click.</p>
+              <Btn kids="🔓 Upgrade to Unlock Documents" onClick={()=>setShowPW(true)} full/>
+            </div>
+          ):<>
+            <FSel label="Document type" value={dtype} onChange={setDtype} opts={dtypes}/>
+            <div style={{margin:"14px 0"}}/>
+            <div onClick={()=>fRef.current?.click()} style={{border:`2px dashed ${C.p400}55`,borderRadius:14,padding:"32px 24px",textAlign:"center",cursor:"pointer",background:C.p50,transition:"all .13s",marginBottom:20}}
+              onMouseEnter={e=>{e.currentTarget.style.background=C.p100;e.currentTarget.style.borderColor=C.p500;}}
+              onMouseLeave={e=>{e.currentTarget.style.background=C.p50;e.currentTarget.style.borderColor=C.p400+"55";}}>
+              <div style={{fontSize:32,marginBottom:8}}>⬆️</div>
+              <p style={{fontWeight:700,color:C.p700,marginBottom:2,fontFamily:F.sub}}>Click to upload {dtype}</p>
+              <p style={{color:C.muted,fontSize:12,fontFamily:F.body}}>PDF, DOCX, JPG, PNG · Max 10 MB</p>
+            </div>
+            <input ref={fRef} type="file" style={{display:"none"}} onChange={onFile} accept=".pdf,.doc,.docx,.jpg,.png"/>
+            {docs.map((d,i)=>(
+              <Card key={i} sx={{padding:"14px 18px",marginBottom:10}}>
+                <div style={{display:"flex",gap:12,alignItems:"center"}}>
+                  <div style={{width:42,height:42,background:C.p100,borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}}>📄</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <p style={{fontWeight:600,fontSize:14,fontFamily:F.sub,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.name}</p>
+                    <p style={{color:C.muted,fontSize:12,fontFamily:F.body}}>{d.type} · {d.size} · {d.date}</p>
+                  </div>
+                  <Pill c={C.p600}>{d.type.split(" ")[0]}</Pill>
+                </div>
+              </Card>
+            ))}
+          </>}
+        </div>}
+
+
+
+        {tab==="profile"&&<div style={{maxWidth:500}}>
+          <h3 style={{fontFamily:F.head,fontWeight:900,fontSize:24,marginBottom:20}}>My Profile</h3>
+          <Card sx={{padding:22,marginBottom:16}}>
+            <div style={{display:"flex",gap:16,alignItems:"center"}}>
+              <div style={{width:56,height:56,borderRadius:14,background:C.p700,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:F.sub,fontWeight:800,fontSize:20}}>ME</div>
+              <div>
+                <h4 style={{fontFamily:F.sub,fontWeight:700,fontSize:18,marginBottom:5}}>My Profile</h4>
+                {isPro?<Pill c={C.p600}>✦ Pro Member</Pill>:adMins>0?<Pill c={C.ok}>📺 Ad Access — {adMins}m</Pill>:<Pill c={C.warn}>Free Plan</Pill>}
+              </div>
+            </div>
+          </Card>
+          {[["📍 Province & City",`${profile.city}, ${profile.prov}`],["💼 Profession",profile.cat],["🎯 Experience",profile.level],["🕐 Job Types",(profile.types||[]).join(", ")||"Not set"],["💰 Salary",profile.salMin?`R${Number(profile.salMin).toLocaleString()} – R${Number(profile.salMax).toLocaleString()}/mo`:"Flexible"]].map(([k,v])=>(
+            <Card key={k} sx={{padding:"14px 18px",marginBottom:10}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <span style={{color:C.muted,fontSize:13,fontFamily:F.body}}>{k}</span>
+                <span style={{fontSize:14,fontWeight:600,textAlign:"right",maxWidth:"55%",fontFamily:F.sub}}>{v||"—"}</span>
+              </div>
+            </Card>
+          ))}
+          {!isPro&&adMins<=0&&<div style={{background:C.p50,border:`1px solid ${C.borderMd}`,borderRadius:14,padding:22,textAlign:"center",marginTop:8}}>
+            <p style={{fontWeight:700,color:C.p700,marginBottom:5,fontFamily:F.sub}}>WorkMatch Pro — R50/month</p>
+            <p style={{color:C.muted,fontSize:13,marginBottom:16,fontFamily:F.body}}>Unlimited jobs, CV upload, direct apply & more.</p>
+            <Btn kids="Upgrade Now" onClick={()=>setShowPW(true)} full/>
+          </div>}
+          <div style={{marginTop:16}}>
+            <Btn kids="Sign Out" v="ghost" onClick={onLogout} sm/>
+          </div>
+        </div>}
+      </div>
+
+
+
+      {/* Modals */}
+      {sel&&<JobDetail job={sel} onClose={()=>setSel(null)} onApply={j=>{setSel(null);setApplyJob(j);}}/>}
+      {applyJob&&<ApplyModal job={applyJob} isPro={canAll} onClose={()=>setApplyJob(null)} onUpgrade={()=>{setApplyJob(null);setShowPW(true);}}/>}
+      {showPW&&<Paywall locked={lockedN} onPay={()=>{setShowPW(false);setShowPay(true);}} onAd={()=>{setShowPW(false);setShowAd(true);}} onClose={()=>setShowPW(false)}/>}
+      {showPay&&<PayModal onDone={()=>{setShowPay(false);setIsPro(true);}} onClose={()=>setShowPay(false)}/>}
+      {showAd&&<AdModal onDone={()=>{setShowAd(false);setAdMins(25);}} onClose={()=>setShowAd(false)}/>}
+    </div>
+  );
+}
+
+
+
+// ═══════════════════════════════════════════════════
+//   ROOT APP
+// ═══════════════════════════════════════════════════
+export default function App(){
+  const [view,setView]=useState("landing"); // landing|signup|login|onboard|app
+  const [profile,setProfile]=useState(null);
+
+
+
+  const goSignup=()=>setView("signup");
+  const goLogin=()=>setView("login");
+  const goLogout=()=>{setProfile(null);setView("landing");};
+
+
+
+  return (
+    <>
+      <style>{GS}</style>
+      <Nav
+        onSignup={goSignup} onLogin={goLogin}
+        isLoggedIn={view==="app"}
+        onLogout={goLogout}
+      />
+
+
+
+      {view==="landing"&&<>
+        <Ticker/>
+        <Hero onSignup={goSignup}/>
+        <Stats/>
+        <HowItWorks/>
+        <Features/>
+        <Pricing onSignup={goSignup}/>
+        <CTA onSignup={goSignup}/>
+        <Footer/>
+      </>}
+
+
+
+      {view==="signup"&&(
+        <AuthScreen mode="signup"
+          onDone={()=>setView("onboard")}
+          onSwitch={()=>setView("login")}/>
+      )}
+
+
+
+      {view==="login"&&(
+        <AuthScreen mode="login"
+          onDone={()=>{
+            setProfile({prov:"Gauteng",city:"Johannesburg",cat:"Software Engineering",level:"Mid Level (3–5 yrs)",types:["Full-time","Hybrid","Remote"],salMin:"45000",salMax:"80000"});
+            setView("app");
+          }}
+          onSwitch={()=>setView("signup")}/>
+      )}
+{view==="app"&&profile&&(
+        <JobFeed profile={profile} onLogout={goLogout}/>
+      )}
+    </>
+  );   
+
+
+      {view==="onboard"&&(
+        <OnboardScreen onDone={p=>{setProfile(p);setView("app");}}/>
+      )}
